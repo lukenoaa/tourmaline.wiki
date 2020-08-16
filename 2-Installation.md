@@ -1,5 +1,3 @@
-## Installation
-
 Tourmaline requires the following software:
 
 * Conda
