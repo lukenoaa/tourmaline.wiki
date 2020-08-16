@@ -1,4 +1,4 @@
-In plain English, this is the logic behind Tourmaline. Starting with Step 1, these steps correspond to the rules (commands) in the `Snakefile`.
+This is the logic of the Tourmaline workflow. Starting with Step 1, these steps correspond to the rules (commands) in the `Snakefile`.
 
 ### Step 0: Assess and format data
 
