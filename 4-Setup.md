@@ -23,6 +23,8 @@ Now change directories to `tourmaline-test`:
 cd tourmaline-test
 ```
 
+
+
 ### Snakefile: Mac or Linux
 
 Tourmaline comes with support for both Mac and Linux operating systems. Due to some difference in the way similar commands work on the two systems (e.g., md5/md5sum, gzcat/zcat), two different Snakefiles are provided. Activate the Snakefile for your system by setting a symbolic link:
@@ -36,7 +38,15 @@ ln -s Snakefile_linux Snakefile
 
 You can see where your symbolic links point with the command `ls -l`. When you run Snakemake/Tourmaline, it will use whichever file `Snakefile` points to.
 
-### Run the test
+### Download the reference database
+
+The test dataset is a 16S dataset sequenced using the 515F-806R primers. Download the following files from https://docs.qiime2.org/2020.6/data-resources/#silva-16s-18s-rrna:
+
+* Silva 138 SSURef NR99 515F/806R region sequences
+
+* Silva 138 SSURef NR99 515F/806R region taxonomy
+
+### Edit and 
 
 The Tourmaline repository comes ready to go with test 18S rRNA fastq sequence data and a corresponding reference database. 
 
@@ -53,6 +63,8 @@ mv temp manifest_se.csv
 ```
 
 #### Edit the config File
+
+The configuration file is `config.yaml`. It must be edited to contain the paths to your data and the parameters you want to use. `Snakefile` and `config.yaml` should describe all the inputs, parameters, and commands needed to produce the desired output.
 
 The configuration file `config.yaml` comes ready to run with the test data. However, please note that, because the sequencing depth of the test dataset is very low and the sequences are short (120 bp), *several of the parameters in the config file are not appropriate for a normal run of Tourmaline/QIIME 2.* Specifically, the following parameter settings in `config.yaml` should be changed when you run your own data:
 
@@ -163,6 +175,4 @@ ln -s $DB/16s/16s_classifier.qza classifier.qza
 
 For Snakemake to work with these symbolic links, you may have to run `snakemake --cleanup-metadata <filenames>` on them first.
 
-#### Edit the config file
 
-The configuration file is `config.yaml`. It must be edited to contain the paths to your data and the parameters you want to use. `Snakefile` and `config.yaml` should describe all the inputs, parameters, and commands needed to produce the desired output.
