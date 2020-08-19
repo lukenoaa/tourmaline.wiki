@@ -11,14 +11,14 @@ Before starting any bioinformatics workflow, it is important to assess your data
 * Is the expected sequence variation enough to answer my question?
 * What is the expected amplicon size for this locus and dataset?
 
-#### Assess sequence data
+#### Sequence data
 
 * What type and length of sequencing was used? (e.g., MiSeq 2x150bp)
 * Were all my samples sequenced in the same sequencing run? (Rule `check_illumina_run` will check for this.)
 * Do I have long enough sequening to do paired-end analysis, or do I have to do single-end analysis only?
 * Has the relevant sequence pre-processing been done already: Demultiplexing? Quality filtering and/or trimming? Primer removal? FastQC/MultiQC profiling before and/or after filtering/trimming? *Note on quality trimming: If you plan on using DADA2 for denoising, the developers recommend no quality trimming be done before running, as it confuses the error profiling algorithm of DADA2. Quality filtering (complete removal of erroneous sequences) is still advisable.*
 
-#### Assess sample set and metadata
+#### Sample set and metadata
 
 * Is my metadata file complete? Are the relevant parameters of my dataset present as numeric or categorical variables?
 * Do I have enough samples in each group of key metadata categories to determine an effect?
