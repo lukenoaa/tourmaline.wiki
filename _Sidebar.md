@@ -7,5 +7,12 @@
 
 #### [2 Logic](https://github.com/lukenoaa/tourmaline/wiki/2-Logic)
 
-* a
-* b
+* [Setup]()
+    - [Assess your data]()
+    - [Format your input and configuration files]()
+* [Run]()
+    - [Import data]()
+    - [Denoising]()
+    - [Representative sequence curation]()
+    - [Core diversity analyses]()
+    - [Report]()
