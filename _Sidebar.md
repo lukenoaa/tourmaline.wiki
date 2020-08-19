@@ -1,9 +1,9 @@
 #### [1 Background](https://github.com/lukenoaa/tourmaline/wiki/1-Background)
 
-* a
+* [ASVs](https://github.com/lukenoaa/tourmaline/wiki/1-Background)
 * b
 
-#### [2 Workflow](https://github.com/lukenoaa/tourmaline/wiki/2-Workflow)
+#### [2 Logic](https://github.com/lukenoaa/tourmaline/wiki/2-Logic)
 
 * a
 * b
