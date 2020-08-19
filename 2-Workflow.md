@@ -1,8 +1,10 @@
+The Tourmaline workflow consists of assessing and setting up your inputs and parameters (Setup), then running the workflow (Run). This section gives an overview of the logic of each step in the workflow.
+
 ## Setup
 
 Before starting any bioinformatics workflow, it is important to assess your data and metadata and format them for the workflow. The questions below can help determine the best parameters for processing and to be able to evaluate the success of your completed workflow.
 
-### Assess
+### Assess your data
 
 #### Amplicon locus
 
@@ -23,7 +25,7 @@ Before starting any bioinformatics workflow, it is important to assess your data
 * Is my metadata file complete? Are the relevant parameters of my dataset present as numeric or categorical variables?
 * Do I have enough samples in each group of key metadata categories to determine an effect?
 
-### Format
+### Format your input and configuration files
 
 **Commands: ad hoc formatting and pre-processing (see section "Commands > Helper scripts")**
 
