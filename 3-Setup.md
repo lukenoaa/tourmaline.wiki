@@ -1,5 +1,7 @@
 ## Clone the Tourmaline directory
 
+*Download the Tourmaline directory and files.*
+
 Every time you run Tourmaline on a new dataset—or with new parameters on the same dataset—you will clone (download) a fresh copy of the Tourmaline GitHub repository (directory and contents) to your computer. This allows Snakemake to run smoothly without having to account for previous inputs and outputs. If you don't want to save the output from a previous run, it is fine to delete the output and re-run the Tourmaline commands in the same directory.
 
 We'll use shell variables to reference our project and databases directories. In the code below, replace "/PATH/TO/PROJECT" with the full path to your project directory and "/PATH/TO/DATABASES" with the full path on your computer where you keep reference databases:
@@ -35,6 +37,8 @@ scripts/initialize_dir_from_existing_tourmaline_dir.sh /PATH/TO/EXISTING/TOURMAL
 You may get error messages if some files don't exist, but it should have copied the files that were there. Check all the files. If everything looks good, you can breeze through the rest of the setup. You only need to make any new changes you want to the parameters in `config.yaml`.
 
 ## Reference database
+
+*Format reference sequences and taxonomy for QIIME 2, if not done already.*
 
 Reference sequences and taxonomy are used by QIIME 2 to assign taxonomy to the representative sequences you get from DADA2 and Deblur. The reference sequence (.fasta) and taxonomy (.tsv) files, and their derived QIIME 2 archives (.qza), can be used for multiple studies and need only exist in one place on your computer. Therefore, it is best to store these files in a special directory for databases, then create symbolic links in the respective project subdirectories. This is the shell variable "$DB" location you defined above.
 
@@ -88,25 +92,88 @@ ln -s $DB/16s/16s_classifier.qza classifier.qza
 
 For Snakemake to work with these symbolic links, you may have to run `snakemake --cleanup-metadata <filenames>` on them first.
 
-## Snakefile
+## Sequence files
 
-The Snakefile—named `Snakefile` and residing in the top-level directory—contains all the commands of the workflow. Tourmaline comes with Snakefiles for both Mac and Linux operating systems, which account for differences between commands on the two systems (e.g., md5/md5sum, gzcat/zcat).
+*Demultiplex sequence data to per-sample .fastq.gz files.* 
 
-Navigate back to your top-level Tourmaline directory and activate the Snakefile for your system by setting a symbolic link:
+Tourmaline supports amplicon sequence data that is already demultiplexed (FASTQ manifest format). While `qiime tools import` supports both ".fastq" and ".fastq.gz" formats, using ".fastq.gz" format is strongly recommended because it is 5x faster and minimizes disk usage. Hint: Gzipped files can be viewed using `zcat` and `zless`. See the [QIIME 2 Docs](https://docs.qiime2.org/2020.6/tutorials/importing/) for more information on importing and demultiplexing FASTQ files.
+
+#### Test data
+
+The test sequence data were subsampled to 100 sequences per sample and are provided in `00-data`. They are already demultiplexed and in ".fastq.gz" format, and the file names match those in the FASTQ manifest files and metadata file.
+
+#### Your data
+
+If your sequences are not already demultiplexed, you should demultiplex them yourself, then gzip the resulting per-sample FASTQ files.
+
+If your sequences are in multiplexed EMP format, you can use the commands `qiime tools import` to import them as type `EMPPairedEndSequences`, then `qiime demux emp-paired` to demuliplex them. Then unzip the archives and merge the manifest files, taking care to change the second column to "absolute-filepath" and ensure the sample IDs match those in your metadata file. The included script `create_manifest_from_metadata.py` can help with this.
+
+## FASTQ manifest files
+
+*List .fastq.gz files in a QIIME 2 FASTQ manifest .tsv file.*
+
+The FASTQ manifest files—named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.6/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files.
+
+#### Test data
+
+To run the test data, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/workshop`, these commands will set up the manifest files appropriately:
 
 ```
-cd $PRJ/tourmaline-test
-
-# if you have a mac system
-ln -s Snakefile_mac Snakefile
-
-# if you have a linux system
-ln -s Snakefile_linux Snakefile
+cd /Users/me/workshop/tourmaline-test/00-data
+cat manifest_pe.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/workshop/tourmaline-test|' > temp
+mv temp manifest_pe.csv 
+cat manifest_se.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/workshop/tourmaline-test|' > temp
+mv temp manifest_se.csv
 ```
 
-You can see where your symbolic links point with the command `ls -l`. When you run Snakemake/Tourmaline, it will use whichever file `Snakefile` points to.
+#### Your data
+
+Using the sample names in your metadata file and the absolute filepaths of the forward and reverse demultiplexed gzipped sequence files for each sample, create your FASTQ manifest file. 
+
+## Metadata file
+
+*Format metadata file for QIIME 2.*
+
+The metadata file—named `metadata.tsv` and found in `00-data`—is a tab-delimited text file (e.g., exported from Excel) with samples as rows and metadata categories as columns. It is also known as the mapping file.
+
+#### Test data
+
+The metadata file that comes with Tourmaline is ready to go with the test data. It is complete, curated, and its sample names match the sample names in the FASTQ manifest file.
+
+#### Your data
+
+Your sample metadata should include basic sample information like `collection_timestamp`, `latitude`, and `longitude`, plus categories that describe treatment groups and environmental metadata relevant to your samples. It's important to have rich and complete sample metadata before you begin your analyses. Processing information is also part of your metadata and includes information about how the samples were sequenced.
+
+Your metadata should ideally include all of the following columns. These will be included in your QC report:
+
+* `project_name`
+* `experiment_design_description`
+* `target_gene`
+* `target_subfragment`
+* `pcr_primers`
+* `pcr_primer_names`
+* `platform`
+* `instrument_model`
+* `run_center`
+* `run_date`
+
+The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help formatting your metadata see [Metadata in QIIME 2](https://docs.qiime2.org/2020.6/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/).
+
+It's a good idea to keep current versions of your metadata file (and perhaps your FASTQ manifest files) in a dedicated metadata directory in your project directory. Then make a symbolic link to these files in the `00-data` directory.  Use the code below to remove the test files and create links to your own metadata and FASTQ manifest files (the files in `$PRJ/metadata` can be named however you like):
+
+```
+cd $PRJ/tourmaline/00-data
+rm metadata.tsv manifest_se.csv manifest_pe.csv
+ln -s $PRJ/metadata/metadata.tsv metadata.tsv
+ln -s $PRJ/metadata/manifest_se.csv manifest_se.csv
+ln -s $PRJ/metadata/manifest_pe.csv manifest_pe.csv
+```
+
+Remember, as we saw above in the section **Initializing from an existing Tourmaline directory**, if you've done all the steps above once, you can use the script `initialize_dir_from_existing_tourmaline_dir.sh` to copy all those files to a new directory for future instances of Tourmaline.
 
 ## Config file 
+
+*Edit the config file to contain the file paths and parameters you want to use.*
 
 The configuration file—named `config.yaml` and residing in the top-level directory—contains all of the parameters that are editable for a Tourmaline run. Always make sure the parameters are appropriate for your dataset. (Note: If you are comfortable editing Python code, it is possible to change more parameters by editing `Snakefile_mac` or `Snakefile_linux`, depending on your operating system.)
 
@@ -138,77 +205,23 @@ alpha_max_depth     -> increase to desired rarefaction depth
 
 The helper script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths.
 
-## FASTQ manifest files
+## Snakefile
 
-The FASTQ manifest files—named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.6/tutorials/importing/#fastq-manifest-formats) for more information.
+*Set the symbolic link for the Snakefile corresponding to your operating system (Mac or Linux).*
 
-#### Test data
+The Snakefile—named `Snakefile` and residing in the top-level directory—contains all the commands of the workflow. Tourmaline comes with Snakefiles for both Mac and Linux operating systems, which account for differences between commands on the two systems (e.g., md5/md5sum, gzcat/zcat).
 
-To run the test data, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/workshop`, these commands will set up the manifest files appropriately:
-
-```
-cd /Users/me/workshop/tourmaline-test/00-data
-cat manifest_pe.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/workshop/tourmaline-test|' > temp
-mv temp manifest_pe.csv 
-cat manifest_se.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/workshop/tourmaline-test|' > temp
-mv temp manifest_se.csv
-```
-
-#### Your data
-
-Using the sample names in your metadata file and the absolute filepaths of the forward and reverse demultiplexed gzipped sequence files for each sample, create your FASTQ manifest file. 
-
-## Sequence files
-
-Tourmaline supports amplicon sequence data that is already demultiplexed (FASTQ manifest format). While `qiime tools import` supports both ".fastq" and ".fastq.gz" formats, using ".fastq.gz" format is strongly recommended because it is 5x faster and minimizes disk usage. (Hint: Gzipped files can be viewed using `zcat` and `zless`.)
-
-#### Test data
-
-The test sequence data were subsampled to 100 sequences per sample and are provided in `00-data`. They are already demultiplexed and in ".fastq.gz" format, and the file names match those in the FASTQ manifest files and metadata file.
-
-#### Your data
-
-If your sequences are not already demultiplexed, you should demultiplex them yourself, then gzip the resulting per-sample FASTQ files.
-
-If your sequences are in multiplexed EMP format, you can use the commands `qiime tools import` to import them as type `EMPPairedEndSequences`, then `qiime demux emp-paired` to demuliplex them. Then unzip the archives and merge the manifest files, taking care to change the second column to "absolute-filepath" and ensure the sample IDs match those in your metadata file. The included script `create_manifest_from_metadata.py` can help with this.
-
-## Metadata
-
-The metadata file—named `metadata.tsv` and found in `00-data`—is a tab-delimited text file (e.g., exported from Excel) with samples as rows and metadata categories as columns. It is also known as the mapping file.
-
-#### Test data
-
-The metadata file that comes with Tourmaline is ready to go with the test data. It is complete, curated, and its sample names match the sample names in the FASTQ manifest file.
-
-#### Your data
-
-Your sample metadata should include basic sample information like `collection_timestamp`, `latitude`, and `longitude`, plus categories that describe treatment groups and environmental metadata relevant to your samples. It's important to have rich and complete sample metadata before you begin your analyses. Processing information is also part of your metadata and includes information about how the samples were sequenced.
-
-Your metadata should ideally include all of the following columns. These will be included in your QC report:
-
-* `project_name`
-* `experiment_design_description`
-* `target_gene`
-* `target_subfragment`
-* `pcr_primers`
-* `pcr_primer_names`
-* `platform`
-* `instrument_model`
-* `run_center`
-* `run_date`
-
-The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help see [Metadata in QIIME 2](https://docs.qiime2.org/2020.6/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/) for help formatting your metadata.
-
-It's a good idea to keep current versions of your metadata file (and perhaps your FASTQ manifest files) in a dedicated metadata directory in your project directory. Then make a symbolic link to these files in the `00-data` directory.  Use the code below to remove the test files and create links to your own metadata and FASTQ manifest files (the files in `$PRJ/metadata` can be named however you like):
+Navigate back to your top-level Tourmaline directory and activate the Snakefile for your system by setting a symbolic link:
 
 ```
-cd $PRJ/tourmaline/00-data
-rm metadata.tsv manifest_se.csv manifest_pe.csv
-ln -s $PRJ/metadata/metadata.tsv metadata.tsv
-ln -s $PRJ/metadata/manifest_se.csv manifest_se.csv
-ln -s $PRJ/metadata/manifest_pe.csv manifest_pe.csv
+cd $PRJ/tourmaline-test
+
+# if you have a mac system
+ln -s Snakefile_mac Snakefile
+
+# if you have a linux system
+ln -s Snakefile_linux Snakefile
 ```
 
-Remember, as we saw above in the section **Initializing from an existing Tourmaline directory**, if you've done all the steps above once, you can use the script `initialize_dir_from_existing_tourmaline_dir.sh` to copy all those files to a new directory for future instances of Tourmaline.
-
+You can see where your symbolic links point with the command `ls -l`. When you run Snakemake/Tourmaline, it will use whichever file `Snakefile` points to.
 

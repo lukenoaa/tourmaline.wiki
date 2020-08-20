@@ -1,4 +1,20 @@
-The results will be placed in organized directories inside your working directory:
+## Output of "denoise" rule
+
+
+
+## Output of "diversity" rule
+
+
+
+## Output of "report" rule
+
+
+
+
+
+
+
+The results will be placed in organized directories inside your Tourmaline directory:
 
 ```
 01-imported

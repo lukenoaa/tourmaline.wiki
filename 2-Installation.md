@@ -1,0 +1,53 @@
+## Dependencies
+
+Tourmaline requires the following software:
+
+* Conda
+* QIIME 2 version 2020.6
+* Snakemake
+* BioPython
+* Pandoc
+* Tabulate
+* Tabview
+
+## Installation steps
+
+### Conda
+
+First, if you don't have Conda installed on your machine, install [Miniconda](https://conda.io/miniconda.html) for your operating system (Python 3.7+ version).
+
+### QIIME 2
+
+Second, install QIIME 2 in a Conda environment, if you haven't already. See the instructions at [qiime2.org](https://docs.qiime2.org/2020.6/install/native/). For example, on macOS these commands will install QIIME 2 inside a Conda environment called `qiime2-2020.6` (for Linux, change "osx" to "linux"):
+
+```
+wget https://data.qiime2.org/distro/core/qiime2-2020.6-py36-osx-conda.yml
+conda env create -n qiime2-2020.6 --file qiime2-2020.6-py36-osx-conda.yml
+```
+
+### Snakemake and other dependencies
+
+Third, activate your QIIME 2 environment and install Snakemake, BioPython, Pandoc, Tabulate, and Tabview:
+
+```
+conda activate qiime2-2020.6
+conda install -c bioconda snakemake biopython pandoc tabulate tabview
+```
+
+Note: Tabview is not technically a dependency of Tourmaline, but it's incredibly useful for viewing tab- or comma-delimited files in your Terminal. It works like `less`; just type `tabview FILE` instead of `less FILE`. Once you've used it, you'll want to install it in every Conda environment you make!
+
+### Tourmaline
+
+Finally, you will install Tourmaline. "Installation" here is just copying the files to your computer. You will do this in the next step by "cloning" a copy of the GitHub repository.
+
+## Helper scripts
+
+Tourmaline comes with the following helper scripts in the `scripts` directory. Some of these might come in handy in setting up your workflow:
+
+* `initialize_dir_from_existing_tourmaline_dir.sh` – From the main directory of a newly cloned tourmaline directory, run this script to copy the config.yaml and Snakefile from an existing tourmaline directory, remove the test files, then copy the data files and symlinks from the existing tourmaline directory. Very useful when re-running an analysis on the same dataset. Simply clone a new copy of Tourmaline, then run this script to copy everything from the old Tourmaline directory to the new one, then make your desired changes to the parameters.
+* `create_manifest_from_metadata.py` – Given a metadata/mapping file and a fastq manifest file, generate paired-end and single-end manifest fastq files corresponding to the samples in the metadata/mapping file. This is useful if you want to use Tourmaline, which requires paired-end and/or single-end manifest files, but your data are not demultiplexed (e.g., they are in the "Earth Microbiome Project (EMP) protocol" format for paired-end reads, as described below).
+* `create_manifest_from_fastq_directory.py` – Create a fastq manifest file from a directory of fastq files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
+* `fastqc_per_base_sequence_quality_dropoff.py` – Determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value. This is useful for defining 3' truncation positions in DADA2 (trunc-len) and Deblur (trim-length). This script should be run separately for Read 1 and Read 2 fastqc/multiqc output.
+* `detect_amplicon_locus.py` – Try to guess the amplicon locus of a fasta file based on the first four nucleotides. Used by rule `repseq_detect_amplicon_type`.
+* `fastaLengths.pl` – Calculate the length of every sequence in a fasta file. Used by rule `repseq_length_distribution`.
+* `snakefile_mac_to_linux.sh` – From the main directory, run this script after making changes to `Snakefile_mac` to change Mac-specific commands to Linux-specific commands in `Snakefile_linux`. For advanced users only.

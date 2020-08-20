@@ -1,58 +1,4 @@
-The Tourmaline workflow consists of assessing and setting up your inputs and parameters (Setup), then running the workflow (Run). This section gives an overview of the logic of each step in the workflow.
-
-## Setup
-
-Before starting any bioinformatics workflow, it is important to assess your data and metadata and format them for the workflow. The questions below can help determine the best parameters for processing and to be able to evaluate the success of your completed workflow.
-
-### Assess your data
-
-#### Amplicon locus
-
-* What is the locus being amplified, and what are the primer sequences?
-* How much sequence variation is expected for this locus (and primer sites) and dataset?
-* Is the expected sequence variation enough to answer my question?
-* What is the expected amplicon size for this locus and dataset?
-
-#### Sequence data
-
-* What type and length of sequencing was used? (e.g., MiSeq 2x150bp)
-* Were all my samples sequenced in the same sequencing run? (Rule `check_illumina_run` will check for this.)
-* Do I have long enough sequening to do paired-end analysis, or do I have to do single-end analysis only?
-* Has the relevant sequence pre-processing been done already: Demultiplexing? Quality filtering and/or trimming? Primer removal? FastQC/MultiQC profiling before and/or after filtering/trimming? *Note on quality trimming: If you plan on using DADA2 for denoising, the developers recommend no quality trimming be done before running, as it confuses the error profiling algorithm of DADA2. Quality filtering (complete removal of erroneous sequences) is still advisable.*
-
-#### Sample set and metadata
-
-* Is my metadata file complete? Are the relevant parameters of my dataset present as numeric or categorical variables?
-* Do I have enough samples in each group of key metadata categories to determine an effect?
-
-### Format your input and configuration files
-
-**Commands: ad hoc formatting and pre-processing (see section "Commands > Helper scripts")**
-
-**Output: metadata, FASTQ and FASTQ manifest, and reference sequences and taxonomy files formatted for QIIME 2 import; config.yaml file edited; Snakefile symlink set**
-
-#### Metadata
-
-* Format metadata file for QIIME 2. See [Metadata in QIIME 2](https://docs.qiime2.org/2020.6/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), and [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp) for help formatting your metadata.
-
-#### Sequence data
-
-* Demultiplex sequence data in .fastq.gz format. For most datasets, with the notable exception of EMP-formatted multiplexed sequence data, the sequences should be demultiplexed before importing. See the [QIIME 2 Docs](https://docs.qiime2.org/2020.6/tutorials/importing/) for more information. 
-* List .fastq.gz files in a QIIME 2 FASTQ manifest .tsv file. See [QIIME 2 Docs](https://docs.qiime2.org/2020.6/tutorials/importing/#fastq-manifest-formats) from QIIME 2 for instructions for creating this file.
-
-#### Reference sequences and taxonomy
-
-* Make sure reference sequences and taxonomy are properly formatted for QIIME 2.
-
-#### Config file
-
-* Update your config file with the file paths and parameters you want to use.
-
-#### Snakefile
-
-* Set the symbolic link for the Snakefile corresponding to your operating system (Mac or Linux).
-
-## Run
+## Run Snakemake
 
 Now we are ready to start running Tourmaline commands using `snakemake`. In the file paths below, **`{method}`** is one of:
 
@@ -140,4 +86,26 @@ After completing processing and core analyses, determine if the results make sen
 * Do the sequence alignment and tree look reasonable?
 * Do samples cluster in an expected way in PCoA space?
 * Do the taxonomic profiles match expected taxonomic compositions?
+
+## Snakemake tips
+
+#### Rules
+
+Snakemake works by executing rules, defined in the `Snakefile`. Rules specify commands and outputs but most critically inputs, which dictate which other rules must be run beforehand to generate those inputs. By defining pseudo-rules at the beginning of the `Snakefile`, we can specify desired endpoint targets as "inputs" that force execution of the whole workflow or just part of it. When a Snakemake command is run, only those rules that need to be executed to produce the requested target will be run. Before proceeding, you should familiarize yourself with Snakemake using the [documentation](https://snakemake.readthedocs.io) or follow the tutorial [here](https://github.com/cuttlefishh/tutorials/tree/master/snakemake) to create your own simple Snakemake workflow and understand how it works.
+
+#### Directed Acyclic Graph (DAG)
+
+Snakemake provides the command option `--dag` to generate a directed acyclic graph (DAG) of the jobs (rules) that will be run. The DAG is basically a graph that shows the flow and order of rules to reach your desired target. For example, to get a graph (PNG file) of the rules run when setting the rule `snakemake dada2_pe_denoise` as your target, run this command:
+
+```
+snakemake dada2_pe_denoise --dag | dot -Tpng > dag.png
+```
+
+#### Dry run and print shell commands
+
+To see which jobs (rules) and commands will be run by the workflow, use the options `--dryrun` and `--printshellcmds`, respectively. `--dryrun` will prevent the workflow from being executed. `--printshellcmds` can be used with our without `--dryrun`:
+
+```
+snakemake dada2_pe_denoise --dryrun --printshellcmds
+```
 

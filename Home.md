@@ -16,9 +16,52 @@ Ready to get started? If this is your first time using Tourmaline or Snakemake, 
 
 ## Quick Start
 
-To initialize a new `tourmaline` directory with the files and symlinks of an existing one, from the new `tourmaline` directory (renamed) run:
+Tourmaline provides Snakemake rules for DADA2 (single-end and paired-end) and Deblur (single-end). For each type of processing, the "denoise" rule imports data and runs denoising; the "diversity" rule does representative sequence curation, core diversity analyses, and alpha and beta group significance and other tests; and the "report" rule generates the QC report. 
+
+### Setup
+
+Start by cloning the Tourmaline directory and files:
 
 ```
+git clone https://github.com/aomlomics/tourmaline.git
+```
+
+If this is your first time running Tourmaline, you'll need to set up your directory. See the section **Setup** for instructions.
+
+If you've run Tourmaline on your dataset before, you can initialize a new Tourmaline directory with the files and symlinks of an existing one using the command below:
+
+```
+cd /PATH/TO/NEW/TOURMALINE
 scripts/initialize_dir_from_existing_tourmaline_dir.sh /PATH/TO/EXISTING/TOURMALINE
 ```
+
+### Run Snakemake
+
+Shown here is the DADA2 paired-end workflow. From the `tourmaline` directory (which you may rename), run Snakemake with the "denoise" rule as the target:
+
+```
+snakemake dada2_pe_denoise
+```
+
+Pausing after the "denoise" step allows you to make changes before proceeding:
+
+* Check the table summaries and representative sequence lengths to determine if DADA2 or Deblur parameters need to be modified. If so, you can rename or delete the output directories and then rerun the "denoise" rule.
+* View the table visualization to decide an appropriate subsampling (rarefaction) depth. Then modify the parameters "alpha_max_depth" and "core_sampling_depth" in `config.yaml`.
+* Filter your biom table and representative sequences to remove unwanted sequences. For example, if your amplicon is 16S rRNA, you may want to filter out chloroplast/mitochondria sequences. You should keep the same filenames so that Snakemake will recognize them; you can save the old versions with different names if you don't want to overwrite them.
+
+After you are satisfied with your parameters and files, run the "diversity" rule:
+
+```
+snakemake dada2_pe_diversity
+```
+
+Finally, run the "report" rule:
+
+```
+snakemake dada2_pe_report
+```
+
+If any of the above commands don't work, read the error messages carefully, try to figure out what went wrong, and attempt to fix the offending file. A common issue is the file paths in your FASTQ manifest file need to be updated. Example output from the above commands is found in the directory `example-output`.
+
+If you want to make a fresh run and not save the previous output, simply delete the output directories (`01-imported`, `02-denoised`, `03-repseqs`, `04-diversity`, `05-reports`) generated in the previous run.
 
