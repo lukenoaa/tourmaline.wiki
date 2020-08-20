@@ -186,8 +186,8 @@ deblur_trim_length: 240
 dada2se_trunc_len: 240
 dada2pe_trunc_len_f: 240
 dada2pe_trunc_len_r: 190
-core_sampling_depth: 100
-alpha_max_depth: 100
+core_sampling_depth: 500
+alpha_max_depth: 500
 ```
 
 #### Your data
