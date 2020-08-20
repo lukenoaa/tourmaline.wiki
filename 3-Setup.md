@@ -100,7 +100,7 @@ Tourmaline supports amplicon sequence data that is already demultiplexed (FASTQ 
 
 #### Test data
 
-The test sequence data were subsampled to 100 sequences per sample and are provided in `00-data`. They are already demultiplexed and in ".fastq.gz" format, and the file names match those in the FASTQ manifest files and metadata file.
+The test sequence data were subsampled to 1000 sequences per sample and are provided in `00-data`. They are already demultiplexed and in ".fastq.gz" format, and the file names match those in the FASTQ manifest files and metadata file.
 
 #### Your data
 
@@ -186,8 +186,8 @@ deblur_trim_length: 240
 dada2se_trunc_len: 240
 dada2pe_trunc_len_f: 240
 dada2pe_trunc_len_r: 190
-core_sampling_depth: 50
-alpha_max_depth: 50
+core_sampling_depth: 100
+alpha_max_depth: 100
 ```
 
 #### Your data
