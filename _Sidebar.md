@@ -1,3 +1,5 @@
+#### [Home](https://github.com/lukenoaa/tourmaline/wiki)
+
 #### [1 Background](https://github.com/lukenoaa/tourmaline/wiki/1-Background)
 
 * [Methods](https://github.com/lukenoaa/tourmaline/wiki/1-Background#methods)
@@ -8,7 +10,6 @@
 
 * [Dependencies](https://github.com/lukenoaa/tourmaline/wiki/2-Installation#dependencies)
 * [Installation steps](https://github.com/lukenoaa/tourmaline/wiki/2-Installation#installation-steps)
-
 * [Helper scripts](https://github.com/lukenoaa/tourmaline/wiki/2-Installation#helper-scripts)
 
 #### [3 Setup](https://github.com/lukenoaa/tourmaline/wiki/3-Setup)
@@ -32,4 +33,3 @@
 * [Output of "denoise" rule](https://github.com/lukenoaa/tourmaline/wiki/5-Output#output-of-denoise-rule)
 * [Output of "diversity" rule](https://github.com/lukenoaa/tourmaline/wiki/5-Output#output-of-diversity-rule)
 * [Output of "report" rule](https://github.com/lukenoaa/tourmaline/wiki/5-Output#output-of-report-rule)
-

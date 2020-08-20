@@ -33,7 +33,7 @@ Before starting any bioinformatics workflow, it is important to assess your data
 * What type and length of sequencing was used? (e.g., MiSeq 2x150bp)
 * Were all my samples sequenced in the same sequencing run? (Rule `check_illumina_run` will check for this.)
 * Do I have long enough sequening to do paired-end analysis, or do I have to do single-end analysis only?
-* Has the relevant sequence pre-processing been done already: Demultiplexing? Quality filtering and/or trimming? Primer removal? FastQC/MultiQC profiling before and/or after filtering/trimming? *Note on quality trimming: If you plan on using DADA2 for denoising, the developers recommend no quality trimming be done before running, as it confuses the error profiling algorithm of DADA2. Quality filtering (complete removal of erroneous sequences) is still advisable.*
+* Has the relevant sequence pre-processing been done already: Demultiplexing? Quality filtering and/or trimming? Primer removal? FastQC/MultiQC profiling before and/or after filtering/trimming? (Note on quality trimming: If you plan on using DADA2 for denoising, the developers recommend no quality trimming be done before running, as it confuses the error profiling algorithm of DADA2. Quality filtering (complete removal of erroneous sequences) is still advisable.)
 
 ### Sample set and metadata
 
@@ -52,7 +52,7 @@ In the file paths below, `{method}` is one of:
 
 | Step                                | Command                        | Output                                                       |
 | ----------------------------------- | ------------------------------ | ------------------------------------------------------------ |
-| Format input and configuration file | (ad hoc)                       | `config.yaml` `Snakefile` `00-data/metadata.tsv` `00-data/manifest_se.tsv` `00-data/manifest_pe.tsv` `00-data/refseqs.fasta` or `01-imported/refseqs.qza` `00-data/reftax.tsv` or `01-imported/reftax.qza` |
+| Format input and configuration file | (ad hoc)                       | `config.yaml`, `Snakefile`, `00-data/metadata.tsv`, `00-data/manifest_se.tsv`, `00-data/manifest_pe.tsv`, `00-data/refseqs.fasta` or `01-imported/refseqs.qza`, `00-data/reftax.tsv` or `01-imported/reftax.qza` |
 | Import data                         | `snakemake {method}_denoise`   | `01-imported/` (multiple files)                              |
 | Denoising                           | `snakemake {method}_denoise`   | `02-output-{method}/00-table-repseqs/` (multiple files)      |
 | Representative sequence curation    | `snakemake {method}_diversity` | `02-output-{method}/01-alignment-tree-taxonomy` (multiple files) |

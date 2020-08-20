@@ -1,6 +1,6 @@
 ## Run Snakemake
 
-Now we are ready to start running Tourmaline commands using `snakemake`. In the file paths below, **`{method}`** is one of:
+Now we are ready to start running Tourmaline commands using the `snakemake` command. In the file paths below, **`{method}`** is one of:
 
 * **`dada2-se`** (single-end DADA2)
 * **`dada2-pe`** (paired-end DADA2)
