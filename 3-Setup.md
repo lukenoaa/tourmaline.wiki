@@ -24,7 +24,7 @@ Rename the `tourmaline` directory to something else before working in it. We rec
 mv tourmaline tourmaline-test
 ```
 
-## Initializing from an existing Tourmaline directory
+## Initialize from an existing Tourmaline directory
 
 If you want to re-run Tourmaline on an existing dataset with a new set of parameters (and keep the output from your old parameters), here's a quick time-saving technique. After you clone a fresh copy of the Tourmaline GitHub repository, run the script `initialize_dir_from_existing_tourmaline_dir.sh`. This will copy the `config.yaml` and `Snakefile` from an existing Tourmaline directory, remove the test files, then copy the data files and symlinks from the existing tourmaline directory.
 

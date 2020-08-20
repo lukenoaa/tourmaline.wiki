@@ -15,7 +15,7 @@
 #### [3 Setup](https://github.com/lukenoaa/tourmaline/wiki/3-Setup)
 
 * [Clone the Tourmaline directory](https://github.com/lukenoaa/tourmaline/wiki/3-Setup#clone-the-tourmaline-directory)
-* [Initializing from an existing Tourmaline directory](https://github.com/lukenoaa/tourmaline/wiki/3-Setup#initializing-from-an-existing-tourmaline-directory)
+* [Initialize from an existing Tourmaline directory](https://github.com/lukenoaa/tourmaline/wiki/3-Setup#initialize-from-an-existing-tourmaline-directory)
 * [Reference database](https://github.com/lukenoaa/tourmaline/wiki/3-Setup#reference-database)
 * [Sequence files](https://github.com/lukenoaa/tourmaline/wiki/3-Setup#sequence-files)
 * [FASTQ manifest files](https://github.com/lukenoaa/tourmaline/wiki/3-Setup#fastq-manifest-files)
@@ -33,3 +33,4 @@
 * [Output of "denoise" rule](https://github.com/lukenoaa/tourmaline/wiki/5-Output#output-of-denoise-rule)
 * [Output of "diversity" rule](https://github.com/lukenoaa/tourmaline/wiki/5-Output#output-of-diversity-rule)
 * [Output of "report" rule](https://github.com/lukenoaa/tourmaline/wiki/5-Output#output-of-report-rule)
+
