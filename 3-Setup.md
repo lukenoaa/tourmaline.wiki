@@ -179,7 +179,7 @@ The configuration file—named `config.yaml` and residing in the top-level direc
 
 #### Test data
 
-The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low and the sequences are long (2x300 bp) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline. These parameters were determined by running the script `fastqc_per_base_sequence_quality_dropoff.py` (see below) on the reads in `00-data`, which have had 5' primer sequences removed.
+The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low (1000 sequences per sample) and the sequences are long (2x300 bp; 269 and 268 bp after trimming primers) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline. These parameters were determined by running the script `fastqc_per_base_sequence_quality_dropoff.py` (see below) on the reads in `00-data`, which have had 5' primer sequences removed.
 
 ```
 deblur_trim_length: 240
