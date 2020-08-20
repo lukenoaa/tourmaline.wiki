@@ -179,7 +179,7 @@ The configuration file—named `config.yaml` and residing in the top-level direc
 
 #### Test data
 
-The configuration file `config.yaml` comes ready to run with the test data. Because the sequencing depth of the test dataset is very low and the sequences are long (2x300 bp) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline. 
+The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low and the sequences are long (2x300 bp) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline. These parameters were determined by running the script `fastqc_per_base_sequence_quality_dropoff.py` (see below) on the reads in `00-data`, which have had 5' primer sequences removed.
 
 ```
 deblur_trim_length: 240
@@ -203,7 +203,7 @@ core_sampling_depth -> increase to desired rarefaction depth
 alpha_max_depth     -> increase to desired rarefaction depth
 ```
 
-The helper script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths.
+The helper script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths. 
 
 ## Snakefile
 
