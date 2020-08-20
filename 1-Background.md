@@ -33,7 +33,7 @@ Before starting any bioinformatics workflow, it is important to assess your data
 * What type and length of sequencing was used? (e.g., MiSeq 2x150bp)
 * Were all my samples sequenced in the same sequencing run? (Rule `check_illumina_run` will check for this.)
 * Do I have long enough sequening to do paired-end analysis, or do I have to do single-end analysis only?
-* Has the relevant sequence pre-processing been done already: Demultiplexing? Quality filtering and/or trimming? Primer removal? FastQC/MultiQC profiling before and/or after filtering/trimming? (Note on quality trimming: If you plan on using DADA2 for denoising, the developers recommend no quality trimming be done before running, as it confuses the error profiling algorithm of DADA2. Quality filtering (complete removal of erroneous sequences) is still advisable.)
+* Has the relevant sequence pre-processing been done already: Demultiplexing? Quality filtering and/or trimming? Primer removal? FastQC/MultiQC profiling before and/or after filtering/trimming? (Note on quality trimming: If you plan on using DADA2 for denoising, the developers recommend no quality trimming be done before running, as it confuses the error profiling algorithm of DADA2. Quality filtering including complete removal of erroneous sequences is still advisable.)
 
 ### Sample set and metadata
 
@@ -58,8 +58,6 @@ In the file paths below, `{method}` is one of:
 | Representative sequence curation    | `snakemake {method}_diversity` | `02-output-{method}/01-alignment-tree-taxonomy` (multiple files) |
 | Core diversity analyses             | `snakemake {method}_diversity` | `02-output-{method}/02-tax-diversity/` `02-output-{method}/03-alpha-diversity/` `02-output-{method}/04-beta-diversity/` (multiple files) |
 | Report                              | `snakemake {method}_report`    | `03-reports/report_{method}.html`                            |
-
-
 
 <!--Tourmaline is an alternative amplicon 'pipeline' to [Banzai](https://github.com/jimmyodonnell/banzai), which was developed for [MBON](https://github.com/marinebon/MBON) (Marine Biodiversity Observation Network). Banzai uses [Swarm](https://github.com/torognes/swarm) for OTU clustering. Tourmaline supports both DADA2 and Deblur for denoising to generate ASVs. In the future, Tourmaline could be extended to other OTU/ASV picking algorithms if they are added to QIIME 2.-->
 
