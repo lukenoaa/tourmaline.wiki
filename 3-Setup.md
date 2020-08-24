@@ -26,7 +26,11 @@ mv tourmaline tourmaline-test
 
 ## Initialize from an existing Tourmaline directory
 
-If you want to re-run Tourmaline on an existing dataset with a new set of parameters (and keep the output from your old parameters), here's a quick time-saving technique. After you clone a fresh copy of the Tourmaline GitHub repository, run the script `initialize_dir_from_existing_tourmaline_dir.sh`. This will copy the `config.yaml` and `Snakefile` from an existing Tourmaline directory, remove the test files, then copy the data files and symlinks from the existing tourmaline directory.
+If you want to re-run Tourmaline on an existing dataset with a new set of parameters (and keep the output from your old parameters), you'll want to clone a fresh copy of the Tourmaline GitHub repository but then initialize it with all the parameters, files, and links you set up before. 
+
+##### ℹ️ Helper script
+
+After you clone a fresh copy of the Tourmaline GitHub repository, go inside that newly downloaded Tourmaline directory and run the script `initialize_dir_from_existing_tourmaline_dir.sh`. This will copy the `config.yaml` and `Snakefile` from an existing Tourmaline directory, remove the test files, then copy the data files and symlinks from the existing Tourmaline directory.
 
 From the new Tourmaline top-level directory, run this:
 
@@ -104,6 +108,8 @@ The test sequence data were subsampled to 1000 sequences per sample and are prov
 
 #### Your data
 
+You can delete the .fastq.gz files that came in directory `00-data`.
+
 If your sequences are not already demultiplexed, you should demultiplex them yourself, then gzip the resulting per-sample FASTQ files.
 
 If your sequences are in multiplexed EMP format, you can use the commands `qiime tools import` to import them as type `EMPPairedEndSequences`, then `qiime demux emp-paired` to demuliplex them. Then unzip the archives and merge the manifest files, taking care to change the second column to "absolute-filepath" and ensure the sample IDs match those in your metadata file. The included script `create_manifest_from_metadata.py` can help with this.
@@ -159,6 +165,8 @@ Your metadata should ideally include all of the following columns. These will be
 
 The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help formatting your metadata see [Metadata in QIIME 2](https://docs.qiime2.org/2020.6/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/).
 
+##### Symlinks to metadata and FASTQ manifest files
+
 It's a good idea to keep current versions of your metadata file (and perhaps your FASTQ manifest files) in a dedicated metadata directory in your project directory. Then make a symbolic link to these files in the `00-data` directory.  Use the code below to remove the test files and create links to your own metadata and FASTQ manifest files (the files in `$PRJ/metadata` can be named however you like):
 
 ```
@@ -169,7 +177,9 @@ ln -s $PRJ/metadata/manifest_se.csv manifest_se.csv
 ln -s $PRJ/metadata/manifest_pe.csv manifest_pe.csv
 ```
 
-Remember, as we saw above in the section **Initializing from an existing Tourmaline directory**, if you've done all the steps above once, you can use the script `initialize_dir_from_existing_tourmaline_dir.sh` to copy all those files to a new directory for future instances of Tourmaline.
+##### ℹ️ Helper script
+
+Remember, as we saw above in the section **Initialize from an existing Tourmaline directory**, if you've done all the steps above once, you can use the script `initialize_dir_from_existing_tourmaline_dir.sh` to copy all those files to a new directory for future instances of Tourmaline.
 
 ## Config file 
 
@@ -179,31 +189,39 @@ The configuration file—named `config.yaml` and residing in the top-level direc
 
 #### Test data
 
-The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low (1000 sequences per sample) and the sequences are long (2x300 bp; 269 and 268 bp after trimming primers) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline. These parameters were determined by running the script `fastqc_per_base_sequence_quality_dropoff.py` (see below) on the reads in `00-data`, which have had 5' primer sequences removed.
+The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low (1000 sequences per sample) and the sequences are long (2x300 bp; 269 and 268 bp after trimming primers) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline. 
 
 ```
-deblur_trim_length: 240
+pcr_locus: 16S-EMP
+pcr_primer_fwd: GTGYCAGCMGCCGCGGTAA
+pcr_primer_rev: GGACTACNVGGGTWTCTAAT
 dada2se_trunc_len: 240
 dada2pe_trunc_len_f: 240
 dada2pe_trunc_len_r: 190
+deblur_trim_length: 240
 core_sampling_depth: 500
 alpha_max_depth: 500
 ```
 
 #### Your data
 
-The following parameter settings and possibly others in `config.yaml` should be considered and possibly changed when you run your own data:
+Edit the configuration file `config.yaml` to change PCR locus/primers, DADA2/Deblur parameters, rarefaction depth and possibly others parameters:
 
 ```
-deblur_trim_length  -> change to maximize length but remove low quality ends
+pcr_locus           -> change to your PCR locus
+pcr_primer_fwd      -> change to your forward primer (taxon-specific region only)
+pcr_primer_rev      -> change to your reverse primer (taxon-specific region only)
 dada2se_trunc_len   -> change to maximize length but remove low quality ends
 dada2pe_trunc_len_f -> change to maximize length but remove low quality ends
 dada2pe_trunc_len_r -> change to maximize length but remove low quality ends
+deblur_trim_length  -> change to maximize length but remove low quality ends
 core_sampling_depth -> increase to desired rarefaction depth
 alpha_max_depth     -> increase to desired rarefaction depth
 ```
 
-The helper script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths. 
+##### ℹ️ Helper script
+
+The script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths. For example, the test parameters above were determined by running this script on the .fastq.gz test sequences in `00-data`, which have had 5' primer sequences removed.
 
 ## Snakefile
 

@@ -16,7 +16,7 @@ Ready to get started? If this is your first time using Tourmaline or Snakemake, 
 
 ## Quick Start
 
-Tourmaline provides Snakemake rules for DADA2 (single-end and paired-end) and Deblur (single-end). For each type of processing, the "denoise" rule imports data and runs denoising; the "diversity" rule does representative sequence curation, core diversity analyses, and alpha and beta group significance and other tests; and the "report" rule generates the QC report. 
+Tourmaline provides Snakemake rules for DADA2 (single-end and paired-end) and Deblur (single-end). For each type of processing, the "denoise" rule imports data and runs denoising; the "diversity" rule does representative sequence curation, core diversity analyses, and alpha and beta group significance; and the "report" rule generates the QC report. 
 
 ### Setup
 
@@ -26,13 +26,26 @@ Start by cloning the Tourmaline directory and files:
 git clone https://github.com/aomlomics/tourmaline.git
 ```
 
-If this is your first time running Tourmaline, you'll need to set up your directory. See the [Setup](https://github.com/lukenoaa/tourmaline/wiki/3-Setup) page for instructions.
+If this is your first time running Tourmaline, you'll need to set up your directory. See the Wiki's [Setup](https://github.com/lukenoaa/tourmaline/wiki/3-Setup) page for instructions. Briefly, to process the **Test data**:
+
+* Put reference database taxonomy and FASTA (as imported QIIME 2 archives) in `01-imported`.
+* Edit FASTQ manifests `manifest_se.csv` and `manifest_pe.csv` in `00-data` so file paths match the location of your `tourmaline` directory.
+* Create a symbolic link from `Snakefile_mac` or `Snakefile_linux` (depending on your system) to `Snakefile`.
+
+Or to process **Your data**:
+
+* Put reference database taxonomy and FASTA files in `00-data` or imported QIIME 2 archives in `01-imported`.
+* Edit FASTQ manifests `manifest_se.csv` and `manifest_pe.csv` so file paths point to your .fastq.gz files (they can be anywhere on your computer) and sample names match the metadata file.
+* Edit metadata file `metadata.tsv` to contain your sample names and any relevant metadata for your samples.
+* Edit configuration file `config.yaml` to change PCR locus/primers, DADA2/Deblur parameters, and rarefaction depth.
+* Create a symbolic link from `Snakefile_mac` or `Snakefile_linux` (depending on your system) to `Snakefile`.
 
 If you've run Tourmaline on your dataset before, you can initialize a new Tourmaline directory with the files and symlinks of an existing one using the command below:
 
 ```
 cd /PATH/TO/NEW/TOURMALINE
 scripts/initialize_dir_from_existing_tourmaline_dir.sh /PATH/TO/EXISTING/TOURMALINE
+# then make any changes to your configuration before running
 ```
 
 ### Run Snakemake
