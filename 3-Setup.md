@@ -50,12 +50,12 @@ If you get a Snakemake error like, "Missing input files for rule import_ref_seqs
 
 #### Test data
 
-The small test dataset included with Tourmaline is a 16S rRNA amplicon dataset sequenced using the 515F-806R primers, so we will download a 16S+18S reference database trimmed to this region (Silva 138 SSURef NR99 515F/806R region sequences and taxonomy). Please note the citations and license for this dataset [here](https://docs.qiime2.org/2020.6/data-resources/#silva-16s-18s-rrna).
+The small test dataset included with Tourmaline is a 16S rRNA amplicon dataset sequenced using the 515F-806R primers, so we will download a 16S+18S reference database trimmed to this region (Silva 138 SSURef NR99 515F/806R region sequences and taxonomy). Please note the citations and license for this dataset [here](https://docs.qiime2.org/2020.8/data-resources/#silva-16s-18s-rrna).
 
 ```
 cd $DB
-wget https://data.qiime2.org/2020.6/common/silva-138-99-seqs-515-806.qza
-wget https://data.qiime2.org/2020.6/common/silva-138-99-tax-515-806.qza
+wget https://data.qiime2.org/2020.8/common/silva-138-99-seqs-515-806.qza
+wget https://data.qiime2.org/2020.8/common/silva-138-99-tax-515-806.qza
 ```
 
 Now navigate to the directory `01-imported` inside your new Tourmaline directory:
@@ -102,7 +102,7 @@ For Snakemake to work with these symbolic links, you may have to run `snakemake 
 
 *Demultiplex sequence data to per-sample .fastq.gz files.* 
 
-Tourmaline supports amplicon sequence data that is already demultiplexed (FASTQ manifest format). While `qiime tools import` supports both ".fastq" and ".fastq.gz" formats, using ".fastq.gz" format is strongly recommended because it is 5x faster and minimizes disk usage. Hint: Gzipped files can be viewed using `zcat` and `zless`. See the [QIIME 2 Docs](https://docs.qiime2.org/2020.6/tutorials/importing/) for more information on importing and demultiplexing FASTQ files.
+Tourmaline supports amplicon sequence data that is already demultiplexed (FASTQ manifest format). While `qiime tools import` supports both ".fastq" and ".fastq.gz" formats, using ".fastq.gz" format is strongly recommended because it is 5x faster and minimizes disk usage. Hint: Gzipped files can be viewed using `zcat` and `zless`. See the [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/) for more information on importing and demultiplexing FASTQ files.
 
 #### Test data
 
@@ -120,7 +120,7 @@ If your sequences are in multiplexed EMP format, you can use the commands `qiime
 
 *List .fastq.gz files in a QIIME 2 FASTQ manifest .tsv file.*
 
-The FASTQ manifest files—named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.6/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files.
+The FASTQ manifest files—named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files.
 
 #### Test data
 
@@ -165,7 +165,7 @@ Your metadata should ideally include all of the following columns. These will be
 * `run_center`
 * `run_date`
 
-The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help formatting your metadata see [Metadata in QIIME 2](https://docs.qiime2.org/2020.6/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/).
+The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help formatting your metadata see [Metadata in QIIME 2](https://docs.qiime2.org/2020.8/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/).
 
 ##### Symlinks to metadata and FASTQ manifest files
 

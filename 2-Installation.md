@@ -3,7 +3,7 @@
 Tourmaline requires the following software:
 
 * Conda
-* QIIME 2 version 2020.6
+* QIIME 2 version 2020.8
 * Snakemake
 * BioPython
 * Pandoc
@@ -18,11 +18,11 @@ First, if you don't have Conda installed on your machine, install [Miniconda](ht
 
 ### QIIME 2
 
-Second, install QIIME 2 in a Conda environment, if you haven't already. See the instructions at [qiime2.org](https://docs.qiime2.org/2020.6/install/native/). For example, on macOS these commands will install QIIME 2 inside a Conda environment called `qiime2-2020.6` (for Linux, change "osx" to "linux"):
+Second, install QIIME 2 in a Conda environment, if you haven't already. See the instructions at [qiime2.org](https://docs.qiime2.org/2020.8/install/native/). For example, on macOS these commands will install QIIME 2 inside a Conda environment called `qiime2-2020.8` (for Linux, change "osx" to "linux"):
 
 ```
-wget https://data.qiime2.org/distro/core/qiime2-2020.6-py36-osx-conda.yml
-conda env create -n qiime2-2020.6 --file qiime2-2020.6-py36-osx-conda.yml
+wget https://data.qiime2.org/distro/core/qiime2-2020.8-py36-osx-conda.yml
+conda env create -n qiime2-2020.8 --file qiime2-2020.8-py36-osx-conda.yml
 ```
 
 ### Snakemake and other dependencies
@@ -30,7 +30,7 @@ conda env create -n qiime2-2020.6 --file qiime2-2020.6-py36-osx-conda.yml
 Third, activate your QIIME 2 environment and install Snakemake, BioPython, Pandoc, Tabulate, and Tabview:
 
 ```
-conda activate qiime2-2020.6
+conda activate qiime2-2020.8
 conda install -c bioconda snakemake biopython pandoc tabulate tabview
 ```
 
