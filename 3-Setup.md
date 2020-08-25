@@ -18,7 +18,7 @@ cd $PRJ
 git clone https://github.com/aomlomics/tourmaline.git
 ```
 
-Rename the `tourmaline` directory to something else before working in it. We recommend adding the name of the project (e.g., `tourmaline-test`) and/or the date (e.g., `tourmaline-test-YYYYMMDD`). For example:
+Rename the `tourmaline` directory to something else before working in it. We recommend adding the name of the project (e.g., `tourmaline-test` or `tourmaline-myproject`) and/or the date (e.g., `tourmaline-test-YYYYMMDD`). For example:
 
 ```
 mv tourmaline tourmaline-test
@@ -73,7 +73,7 @@ ln -s $DB/silva-138-99-tax-515-806.qza reftax.qza
 
 #### Your data
 
-If you have reference sequence (.fasta or .fna) and taxonomy (.tsv) files, but not their derived QIIME 2 archives (.qza), place the former (as files or symbolic links) in `00-data` and Tourmaline will create the latter for you in `01-imported`. For example, if your (QIIME 2 ready) reference sequences and taxonomy are in the folder `$DB/16s`, you could create symbolic links them using the commands below:
+If you have reference sequence (.fasta or .fna) and taxonomy (.tsv) files, but not their derived QIIME 2 archives (.qza), place the former (as files or symbolic links) in `00-data` and Tourmaline will create the latter for you in `01-imported`. For example, if your Tourmaline directory is `$PRJ/tourmaline-myproject` and your (QIIME 2 ready) reference sequences and taxonomy are in `$DB/16s`, you could create symbolic links them using the commands below:
 
 ```
 cd $PRJ/tourmaline-myproject/00-data
@@ -81,7 +81,7 @@ ln -s $DB/16s/16s_refseqs.fna refseqs.fna
 ln -s $DB/16s/16s_reftax.tsv reftax.tsv
 ```
 
-The first time you run Tourmaline with a given amplicon locus, the QIIME 2 archive files will be created. However, for future projects with that same amplicon locus, you can put these files in your databases directory and create symbolic links to them in `01-imported`:
+The first time you run Tourmaline with a given amplicon locus, the QIIME 2 archive files will be created. However, if you already have the QIIME 2 archive files or for future projects with that same amplicon locus, you can put these files in your databases directory and create symbolic links to them in `01-imported`, and Tourmaline will see these files and skip the step that creates them:
 
 ```
 cd $PRJ/tourmaline-myproject/01-imported
@@ -124,13 +124,13 @@ The FASTQ manifest files—named `manifest_se.csv` and `manifest_pe.csv` and fou
 
 #### Test data
 
-To run the test data, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/workshop`, these commands will set up the manifest files appropriately:
+To run the test data, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/myproject`, these commands will set up the manifest files appropriately:
 
 ```
-cd /Users/me/workshop/tourmaline-test/00-data
-cat manifest_pe.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/workshop/tourmaline-test|' > temp
+cd /Users/me/myproject/tourmaline-test/00-data
+cat manifest_pe.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
 mv temp manifest_pe.csv 
-cat manifest_se.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/workshop/tourmaline-test|' > temp
+cat manifest_se.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
 mv temp manifest_se.csv
 ```
 
