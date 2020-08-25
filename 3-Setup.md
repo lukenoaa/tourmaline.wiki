@@ -136,7 +136,14 @@ mv temp manifest_se.csv
 
 #### Your data
 
-Using the sample names in your metadata file and the absolute filepaths of the forward and reverse demultiplexed gzipped sequence files for each sample, create your FASTQ manifest file. 
+Using the sample names in your metadata file and the absolute filepaths of the forward and reverse demultiplexed gzipped sequence files for each sample, create your FASTQ manifest file.
+
+##### ℹ️ Helper scripts
+
+Two scripts are provided to help you create your FASTQ manifest files:
+
+* `create_manifest_from_metadata.py` – Given a metadata/mapping file and a FASTQ manifest file, generate paired-end and single-end FASTQ manifest files corresponding to the samples in the metadata/mapping file.
+* `create_manifest_from_fastq_directory.py` – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
 
 ## Metadata file
 
