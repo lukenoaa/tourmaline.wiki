@@ -44,10 +44,52 @@ Finally, you will install Tourmaline. "Installation" here is just copying the fi
 
 Tourmaline comes with the following helper scripts in the `scripts` directory. Some of these might come in handy in setting up your workflow:
 
-* `initialize_dir_from_existing_tourmaline_dir.sh` – From the main directory of a newly cloned tourmaline directory, run this script to copy the config.yaml and Snakefile from an existing tourmaline directory, remove the test files, then copy the data files and symlinks from the existing tourmaline directory. Very useful when re-running an analysis on the same dataset. Simply clone a new copy of Tourmaline, then run this script to copy everything from the old Tourmaline directory to the new one, then make your desired changes to the parameters.
-* `create_manifest_from_metadata.py` – Given a metadata/mapping file and a FASTQ manifest file, generate paired-end and single-end FASTQ manifest files corresponding to the samples in the metadata/mapping file. This is useful if you want to use Tourmaline, which requires paired-end and/or single-end manifest files, but your data are not demultiplexed (e.g., they are in the "Earth Microbiome Project (EMP) protocol" format for paired-end reads, as described below).
-* `create_manifest_from_fastq_directory.py` – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
-* `fastqc_per_base_sequence_quality_dropoff.py` – Determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value. This is useful for defining 3' truncation positions in DADA2 (trunc-len) and Deblur (trim-length). This script should be run separately for Read 1 and Read 2 fastqc/multiqc output.
-* `detect_amplicon_locus.py` – Try to guess the amplicon locus of a fasta file based on the first four nucleotides. Used by rule `repseq_detect_amplicon_type`.
-* `fastaLengths.pl` – Calculate the length of every sequence in a fasta file. Used by rule `repseq_length_distribution`.
-* `snakefile_mac_to_linux.sh` – From the main directory, run this script after making changes to `Snakefile_mac` to change Mac-specific commands to Linux-specific commands in `Snakefile_linux`. For advanced users only.
+*initialize_dir_from_existing_tourmaline_dir.sh* – From the main directory of a newly cloned tourmaline directory, run this script to copy the config.yaml and Snakefile from an existing tourmaline directory, remove the test files, then copy the data files and symlinks from the existing tourmaline directory. Very useful when re-running an analysis on the same dataset. Simply clone a new copy of Tourmaline, then run this script to copy everything from the old Tourmaline directory to the new one, then make your desired changes to the parameters.
+
+```
+scripts/initialize_dir_from_existing_tourmaline_dir.sh /path/to/existing/tourmaline
+```
+
+*create_manifest_from_fastq_directory.py* – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
+
+```
+scripts/create_manifest_from_fastq_directory.py /path/to/fastq/dir \
+00-data/manifest_pe.csv 00-data/manifest_se.csv
+```
+
+*match_manifest_to_metadata.py* – Given a metadata file and a FASTQ manifest file, generate two new manifest files (paired-end and single-end) corresponding to the samples in the metadata file. This can be useful if you demultiplexed from "Earth Microbiome Project (EMP) protocol" format for paired-end reads and unzipped the output to get the manifest file.
+
+```
+scripts/match_manifest_to_metadata.py 00-data/metadata.tsv /path/to/demux/data/MANIFEST \
+00-data/manifest_pe.csv 00-data/manifest_se.csv
+```
+
+*fastqc_per_base_sequence_quality_dropoff.py* – Determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value. This is useful for defining 3' truncation positions in DADA2 (trunc-len) and Deblur (trim-length). This script should be run separately for Read 1 and Read 2 fastqc/multiqc output.
+
+```
+scripts/fastqc_per_base_sequence_quality_dropoff.py \
+--input /path/to/fastq/fastqc-R1/multiqc_data/mqc_fastqc_per_base_sequence_quality_plot_1.txt \
+--cutoff 0.85
+```
+
+*detect_amplicon_locus.py* – Try to guess the amplicon locus of a fasta file based on the first four nucleotides. Used by rule `repseq_detect_amplicon_locus`.
+
+```
+scripts/detect_amplicon_locus.py \
+-i 02-output-dada2-pe/00-table-repseqs/representative_sequences.fasta \
+> 02-output-dada2-pe/00-table-repseqs/representative_sequences_amplicon_type.txt
+```
+
+*fastaLengths.pl* – Calculate the length of every sequence in a fasta file. Used by rule `repseq_length_distribution`.
+
+```
+scripts/fastaLengths.pl 02-output-dada2-pe/00-table-repseqs/representative_sequences.fasta \
+> 02-output-dada2-pe/00-table-repseqs/representative_sequences_lengths.txt
+```
+
+*snakefile_mac_to_linux.sh* – From the main directory, run this script after making changes to `Snakefile_mac` to change Mac-specific commands to Linux-specific commands in `Snakefile_linux`. For advanced users only.
+
+```
+scripts/snakefile_mac_to_linux.sh
+```
+

@@ -35,7 +35,7 @@ After you clone a fresh copy of the Tourmaline GitHub repository, go inside that
 From the new Tourmaline top-level directory, run this:
 
 ```
-scripts/initialize_dir_from_existing_tourmaline_dir.sh /PATH/TO/EXISTING/TOURMALINE
+scripts/initialize_dir_from_existing_tourmaline_dir.sh /path/to/existing/tourmaline
 ```
 
 You may get error messages if some files don't exist, but it should have copied the files that were there. Check all the files. If everything looks good, you can breeze through the rest of the setup. You only need to make any new changes you want to the parameters in `config.yaml`.
@@ -142,8 +142,19 @@ Using the sample names in your metadata file and the absolute filepaths of the f
 
 Two scripts are provided to help you create your FASTQ manifest files:
 
-* `create_manifest_from_metadata.py` – Given a metadata/mapping file and a FASTQ manifest file, generate paired-end and single-end FASTQ manifest files corresponding to the samples in the metadata/mapping file.
-* `create_manifest_from_fastq_directory.py` – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
+*create_manifest_from_fastq_directory.py* – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
+
+```
+scripts/create_manifest_from_fastq_directory.py /path/to/fastq/dir \
+00-data/manifest_pe.csv 00-data/manifest_se.csv
+```
+
+*match_manifest_to_metadata.py* – Given a metadata file and a FASTQ manifest file, generate two new manifest files (paired-end and single-end) corresponding to the samples in the metadata file. This can be useful if you demultiplexed from "Earth Microbiome Project (EMP) protocol" format for paired-end reads and unzipped the output to get the manifest file.
+
+```
+scripts/match_manifest_to_metadata.py 00-data/metadata.tsv /path/to/demux/data/MANIFEST \
+00-data/manifest_pe.csv 00-data/manifest_se.csv
+```
 
 ## Metadata file
 
@@ -204,10 +215,11 @@ The configuration file `config.yaml` comes ready to run with the test data. Note
 pcr_locus: 16S-EMP
 pcr_primer_fwd: GTGYCAGCMGCCGCGGTAA
 pcr_primer_rev: GGACTACNVGGGTWTCTAAT
-dada2se_trunc_len: 240
 dada2pe_trunc_len_f: 240
 dada2pe_trunc_len_r: 190
+dada2se_trunc_len: 240
 deblur_trim_length: 240
+classify_method: consensus-blast
 core_sampling_depth: 500
 alpha_max_depth: 500
 ```
@@ -220,10 +232,11 @@ Edit the configuration file `config.yaml` to change PCR locus/primers, DADA2/Deb
 pcr_locus           -> change to your PCR locus
 pcr_primer_fwd      -> change to your forward primer (taxon-specific region only)
 pcr_primer_rev      -> change to your reverse primer (taxon-specific region only)
-dada2se_trunc_len   -> change to maximize length but remove low quality ends
 dada2pe_trunc_len_f -> change to maximize length but remove low quality ends
 dada2pe_trunc_len_r -> change to maximize length but remove low quality ends
+dada2se_trunc_len   -> change to maximize length but remove low quality ends
 deblur_trim_length  -> change to maximize length but remove low quality ends
+classify_method     -> choose from: consensus-blast, naive-bayes
 core_sampling_depth -> increase to desired rarefaction depth
 alpha_max_depth     -> increase to desired rarefaction depth
 ```
@@ -231,6 +244,12 @@ alpha_max_depth     -> increase to desired rarefaction depth
 ##### ℹ️ Helper script
 
 The script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths. For example, the test parameters above were determined by running this script on the .fastq.gz test sequences in `00-data`, which have had 5' primer sequences removed.
+
+```
+scripts/fastqc_per_base_sequence_quality_dropoff.py \
+--input /path/to/fastq/fastqc-R1/multiqc_data/mqc_fastqc_per_base_sequence_quality_plot_1.txt \
+--cutoff 0.85
+```
 
 ## Snakefile
 

@@ -46,8 +46,8 @@ The table below describes the basic steps of the Tourmaline workflow. For proper
 
 In the file paths below, `{method}` is one of:
 
-* `dada2-se` (single-end DADA2)
 * `dada2-pe` (paired-end DADA2)
+* `dada2-se` (single-end DADA2)
 * `deblur-se` (single-end Deblur)
 
 | Step                                | Command                        | Output                                                       |
