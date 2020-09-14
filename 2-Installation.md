@@ -5,10 +5,9 @@ Tourmaline requires the following software:
 * Conda
 * QIIME 2 version 2020.8
 * Snakemake
-* BioPython
-* Pandoc
-* Tabulate
-* Tabview
+* Python packages: biopython, tabulate
+* R packages: msa, odseq
+* Command-line tools: pandoc, tabview
 
 ## Installation steps
 
@@ -27,11 +26,12 @@ conda env create -n qiime2-2020.8 --file qiime2-2020.8-py36-osx-conda.yml
 
 ### Snakemake and other dependencies
 
-Third, activate your QIIME 2 environment and install Snakemake, BioPython, Pandoc, Tabulate, and Tabview:
+Third, activate your QIIME 2 environment and install Snakemake and other dependencies:
 
 ```
 conda activate qiime2-2020.8
-conda install -c bioconda snakemake biopython pandoc tabulate tabview
+conda install -c bioconda snakemake biopython tabulate pandoc tabview
+conda install -c bioconda bioconductor-msa bioconductor-odseq
 ```
 
 Note: Tabview is not technically a dependency of Tourmaline, but it's incredibly useful for viewing tab- or comma-delimited files in your Terminal. It works like `less`; just type `tabview FILE` instead of `less FILE`. Once you've used it, you'll want to install it in every Conda environment you make!

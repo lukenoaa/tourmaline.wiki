@@ -20,11 +20,12 @@ representative_sequences_lengths_describe.md   table_summary_samples.txt
 
 ```
 02-output-dada2-pe/01-alignment-tree-taxonomy/
-aligned_dna_sequences.fasta                    rooted_tree.qza
-aligned_dna_sequences_gaps.txt                 taxonomy.qza
-aligned_dna_sequences_gaps_describe.md         taxonomy.qzv
-aligned_representative_sequences.qza           unrooted_tree.qza
-masked_aligned_representative_sequences.qza
+aligned_dna_sequences.fasta                    representative_sequences_properties.pdf
+aligned_dna_sequences_gaps.txt                 rooted_tree.qza
+aligned_dna_sequences_outliers.csv             taxonomy.qza
+aligned_representative_sequences.qza           taxonomy.qzv
+masked_aligned_representative_sequences.qza    unrooted_tree.qza
+representative_sequences_properties.csv
 
 02-output-dada2-pe/02-tax-diversity/
 taxa_barplot.qzv

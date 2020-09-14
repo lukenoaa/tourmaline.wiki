@@ -52,8 +52,10 @@ Before proceeding with the workflow, perform quality control of output tables an
 
 This step will generate a phylogenetic tree of representative sequences (after building a multiple sequence alignment), and assign taxonomy (phylum, class, order, etc.) to each representative sequence. The primary output files are:
 
+* Alignment of representative sequences as .qza file
 * Phylogenetic tree of representative sequences as .qza file
 * Taxonomy of representative sequences as .qza file
+* Properties of representative sequences (length, gaps, outliers, taxonomy) as .csv and .pdf files
 
 ### Core diversity analyses
 
