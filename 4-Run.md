@@ -6,27 +6,31 @@ Now we are ready to start running Tourmaline commands using the `snakemake` comm
 * **`dada2-pe`** (paired-end DADA2)
 * **`deblur-se`** (single-end Deblur)
 
-### Import data
+### Import data + Denoise
 
-**Command: `snakemake {method}_denoise`**
+```
+snakemake dada2_pe_denoise
+# or dada2_se_denoise or deblur_se_denoise
+```
 
-**Output: `01-imported`**
+#### Step: Import data
+
+#### Output: `01-imported`
 
 Import sequence data and metadata for QIIME 2 processing. The commands that import these files assume that the files are already formatted for QIIME 2. Once they are properly formatted, running the first step of the Tourmaline workflow (e.g., `snakemake dada2_pe_denoise`) will import them and place the output .qza files in their proper locations. If the .qza files already exist, placing those files or symbolic links to them in their proper locations will cause Snakemake to skip the import step for those files.
 
-The following data files will be imported as QIIME 2 artifacts (.qza):
+The following data files will be imported to create output QIIME 2 artifacts (.qza):
 
-* Amplicon sequence data
-* Reference sequence data
-* Metadata
+* Amplicon sequence data (.qza)
+* Reference sequence data (.qza)
 
-### Denoising
+#### Step: Denoise
 
-**Command: `snakemake {method}_denoise`**
+#### Output: `02-output-{method}/00-table-repseqs`
 
-**Output: `02-output-{method}/00-table-repseqs`**
+Denoise amplicon data using DADA2 or Deblur to generate ASV (amplicon sequence variant) feature tables and representative sequences. Paired-end mode is available for DADA2 if sequence and amplicon lengths permit. 
 
-This step will denoise amplicon data using DADA2 or Deblur to generate ASV (amplicon sequence variant) feature tables and representative sequences. Paired-end mode is available for DADA2 if sequence and amplicon lengths permit. The primary output files are:
+The primary output files are:
 
 * Tables are BIOM files packaged as .qza files
 * Representative sequences are FASTA files packaged as .qza files
@@ -38,32 +42,39 @@ Additional table summary files are also produced:
 * Representative sequence summary as text files
 * Representative sequence summary as QIIME 2 visualization (.qzv)
 
-Before proceeding with the workflow, perform quality control of output tables and representative sequences using the summary files. Manually evaluate output files to determine subsampling (rarefaction) depth, decide if denoising parameters need to be changed, or if output need to be filtered. These QC results will also go into the HTML report later.
+**Before you proceed:** Perform quality control of output tables and representative sequences using the summary files. Manually evaluate output files to determine subsampling (rarefaction) depth, decide if denoising parameters need to be changed, or if output need to be filtered. These QC results will also go into the HTML report later.
 
 * Inspect the summaries of feature tables and representative sequences.
 * View the table summary (text or .qzv) to determine appropriate rarefaction depth.
 * View the representative sequences summary (text or .qzv) to determine length distribution of sequences.
 
-### Representative sequence curation
+### Representative sequence curation + Core diversity analyses
 
-**Command: `snakemake {method}_diversity`**
+```
+snakemake dada2_pe_diversity
+# or dada2_se_diversity or deblur_se_diversity
+```
 
-**Output: `02-output-{method}/01-alignment-tree-taxonomy`**
+#### Step: Representative sequence curation
 
-This step will generate a phylogenetic tree of representative sequences (after building a multiple sequence alignment), and assign taxonomy (phylum, class, order, etc.) to each representative sequence. The primary output files are:
+#### Output: `02-output-{method}/01-alignment-tree-taxonomy`
+
+Generate a phylogenetic tree of representative sequences (after building a multiple sequence alignment), and assign taxonomy (phylum, class, order, etc.) to each representative sequence.
+
+The primary output files are:
 
 * Alignment of representative sequences as .qza file
 * Phylogenetic tree of representative sequences as .qza file
 * Taxonomy of representative sequences as .qza file
 * Properties of representative sequences (length, gaps, outliers, taxonomy) as .csv and .pdf files
 
-### Core diversity analyses
+#### Step: Core diversity analyses
 
-**Command: `snakemake {method}_diversity`**
+#### Output: `02-output-{method}/02-tax-diversity`; `../03-alpha-diversity`; `../04-beta-diversity`
 
-**Output: `02-output-{method}/02-tax-diversity`; `../03-alpha-diversity`; `../04-beta-diversity`**
+Diversity analyses of the feature table. Before running, consult the table summary and run alpha rarefaction to decide on a rarefaction depth. Running this step will do the major alpha/beta diversity analyses and taxonomy summary.
 
-This step carries out diversity analyses of the feature table. Before running, consult the table summary and run alpha rarefaction to decide on a rarefaction depth. Running this step will do the major alpha/beta diversity analyses and taxonomy summary. The primary output files are:
+The primary output files are:
 
 * Taxonomy barplot as .qzv file
 * Alpha diversity: alpha rarefaction as .qzv file, diversity metrics (evenness, Shannon, Faith's PD, observed sequences) as .qza files, alpha group significance as .qzv files
@@ -71,17 +82,26 @@ This step carries out diversity analyses of the feature table. Before running, c
 
 ### Report
 
-**Command: `snakemake {method}_report`**
+```
+snakemake dada2_pe_report
+# or dada2_se_report or deblur_se_report
+```
 
-**Output: `03-reports/report_{method}.html`**
+#### Step: Report
 
-This step will generate an HTML report with a summary of your metadata and outputs, with links to web-viewable QIIME 2 visualization files. The primary output files are:
+#### Output: `03-reports/report_{method}.html`
+
+Generate an HTML report with a summary of your metadata and outputs, with links to web-viewable QIIME 2 visualization files.
+
+The primary output files are:
 
 * Metadata summary as Markdown file
 * Report as Markdown file
 * Report at HTML file
 
-After completing processing and core analyses, determine if the results make sense by asking the following questions:
+## Check the output
+
+After completing denoising and core diversity analyses, determine if the results make sense by asking the following questions:
 
 * How many sequences did I start with, and how many are left after denoising?
 * Are the representative sequences of similar length or of very different lengths?
