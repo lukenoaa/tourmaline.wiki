@@ -42,7 +42,7 @@ Before starting any bioinformatics workflow, it is important to assess your data
 
 ## Workflow overview
 
-The table below describes the basic steps of the Tourmaline workflow. For proper instructions, see the sections **Setup** and **Run**.
+The table below describes the basic steps of the Tourmaline workflow. For proper instructions, see the sections [Setup](https://github.com/lukenoaa/tourmaline/wiki/3-Setup) and [Run](https://github.com/lukenoaa/tourmaline/wiki/4-Run).
 
 In the file paths below, `{method}` is one of:
 
@@ -50,14 +50,20 @@ In the file paths below, `{method}` is one of:
 * `dada2-se` (single-end DADA2)
 * `deblur-se` (single-end Deblur)
 
+and `{filter}` is one of:
+
+* `unfiltered` (representative sequences and feature table *are not* filtered by taxonomy or feature ID)
+* `filtered` (representative sequences and feature table *are* filtered by taxonomy or feature ID)
+
 | Step                                | Command                        | Output                                                       |
 | ----------------------------------- | ------------------------------ | ------------------------------------------------------------ |
 | Format input and configuration file | (ad hoc)                       | `config.yaml`, `Snakefile`, `00-data/metadata.tsv`, `00-data/manifest_se.tsv`, `00-data/manifest_pe.tsv`, `00-data/refseqs.fasta` or `01-imported/refseqs.qza`, `00-data/reftax.tsv` or `01-imported/reftax.qza` |
 | Import data                         | `snakemake {method}_denoise`   | `01-imported/` (multiple files)                              |
 | Denoising                           | `snakemake {method}_denoise`   | `02-output-{method}/00-table-repseqs/` (multiple files)      |
-| Representative sequence curation    | `snakemake {method}_diversity` | `02-output-{method}/01-alignment-tree-taxonomy` (multiple files) |
-| Core diversity analyses             | `snakemake {method}_diversity` | `02-output-{method}/02-tax-diversity/` `02-output-{method}/03-alpha-diversity/` `02-output-{method}/04-beta-diversity/` (multiple files) |
-| Report                              | `snakemake {method}_report`    | `03-reports/report_{method}.html`                            |
+| Taxonomic assignment    | `snakemake {method}_taxonomy` | `02-output-{method}/01-taxonomy` (multiple files) |
+| Representative sequence curation    | `snakemake {method}_diversity_{filter}` | `02-output-{method}/02-alignment-tree` (multiple files) |
+| Core diversity analyses             | `snakemake {method}_diversity_{filter}` | `02-output-{method}-{filter}/03-alpha-diversity/` `02-output-{method}-{filter}/04-beta-diversity/` (multiple files) |
+| Report                              | `snakemake {method}_report_{filter}`    | `03-reports/report_{method}_{filter}.html`                            |
 
 <!--Tourmaline is an alternative amplicon 'pipeline' to [Banzai](https://github.com/jimmyodonnell/banzai), which was developed for [MBON](https://github.com/marinebon/MBON) (Marine Biodiversity Observation Network). Banzai uses [Swarm](https://github.com/torognes/swarm) for OTU clustering. Tourmaline supports both DADA2 and Deblur for denoising to generate ASVs. In the future, Tourmaline could be extended to other OTU/ASV picking algorithms if they are added to QIIME 2.-->
 

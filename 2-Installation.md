@@ -4,6 +4,7 @@ Tourmaline requires the following software:
 
 * Conda
 * QIIME 2 version 2020.8
+* QIIME 2 plugin: empress
 * Snakemake
 * Python packages: biopython, tabulate
 * R packages: msa, odseq
@@ -32,6 +33,8 @@ Third, activate your QIIME 2 environment and install Snakemake and other depende
 conda activate qiime2-2020.8
 conda install -c bioconda snakemake biopython tabulate pandoc tabview
 conda install -c bioconda bioconductor-msa bioconductor-odseq
+pip install git+https://github.com/biocore/empress.git
+qiime dev refresh-cache
 ```
 
 Note: Tabview is not technically a dependency of Tourmaline, but it's incredibly useful for viewing tab- or comma-delimited files in your Terminal. It works like `less`; just type `tabview FILE` instead of `less FILE`. Once you've used it, you'll want to install it in every Conda environment you make!
@@ -87,7 +90,13 @@ scripts/fastaLengths.pl 02-output-dada2-pe/00-table-repseqs/representative_seque
 > 02-output-dada2-pe/00-table-repseqs/representative_sequences_lengths.txt
 ```
 
-*snakefile_mac_to_linux.sh* – From the main directory, run this script after making changes to `Snakefile_mac` to change Mac-specific commands to Linux-specific commands in `Snakefile_linux`. For advanced users only.
+*run_odseq.R* – Determine which representative sequences are likely to be outliers using the R package *odseq*. Used by rule `alignment_detect_outliers`.
+
+```
+Rscript --vanilla scripts/run_odseq.R 02-output-dada2-pe/01-alignment-tree-taxonomy/aligned_dna_sequences.fasta affine 1000 0.025 02-output-dada2-pe/01-alignment-tree-taxonomy/aligned_dna_sequences_outliers.csv
+```
+
+*snakefile_mac_to_linux.sh* – From the main directory, run this script after making changes to `Snakefile_mac` to change Mac-specific commands to Linux-specific commands in `Snakefile_linux`. Warning: Editing the Snakefile could have unintended consequences (advanced).
 
 ```
 scripts/snakefile_mac_to_linux.sh

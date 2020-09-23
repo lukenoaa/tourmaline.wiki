@@ -1,3 +1,5 @@
+*STILL NEEDS UPDATES TO INCLUDE FILTERING*
+
 The results will be placed in organized directories inside your Tourmaline directory. The output files of each command are shown for DADA2 paired-end.
 
 ## Output of "denoise" rule

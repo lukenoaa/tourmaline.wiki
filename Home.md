@@ -19,7 +19,27 @@ Ready to get started? If this is your first time using Tourmaline or Snakemake, 
 
 ## Quick Start
 
-Tourmaline provides Snakemake rules for DADA2 (single-end and paired-end) and Deblur (single-end). For each type of processing, the "denoise" rule imports data and runs denoising; the "diversity" rule does representative sequence curation, core diversity analyses, and alpha and beta group significance; and the "report" rule generates the QC report. 
+Tourmaline provides Snakemake rules for DADA2 (single-end and paired-end) and Deblur (single-end). For each type of processing, there are five steps:
+
+1. the *denoise* rule imports FASTQ data and runs denoising, generating a feature table and representative sequences;
+2. the *taxonomy* rule assigns taxonomy to representative sequences;
+3. the *filter* rule (optional) filters out undesired taxonomic groups or individual sequences from the feature table and representative sequences;
+4. the *diversity* rule does (on filtered or unfiltered data) representative sequence curation, core diversity analyses, and alpha and beta group significance; and
+5. the *report* rule generates (on filtered or unfiltered data) an HTML report of the outputs plus metadata, inputs, and parameters.
+
+### Install
+
+Tourmaline requires a Conda installation of QIIME 2, Snakemake, and other dependencies:
+
+```
+wget https://data.qiime2.org/distro/core/qiime2-2020.8-py36-osx-conda.yml
+conda env create -n qiime2-2020.8 --file qiime2-2020.8-py36-osx-conda.yml
+conda activate qiime2-2020.8
+conda install -c bioconda snakemake biopython tabulate pandoc tabview
+conda install -c bioconda bioconductor-msa bioconductor-odseq
+pip install git+https://github.com/biocore/empress.git
+qiime dev refresh-cache
+```
 
 ### Setup
 
@@ -53,36 +73,45 @@ scripts/initialize_dir_from_existing_tourmaline_dir.sh /PATH/TO/EXISTING/TOURMAL
 
 ### Run Snakemake
 
-Shown here is the DADA2 paired-end workflow. From the `tourmaline` directory (which you may rename), run Snakemake with the "denoise" rule as the target:
+Shown here is the DADA2 paired-end workflow. From the `tourmaline` directory (which you may rename), run Snakemake with the *denoise* rule as the target:
 
 ```
 snakemake dada2_pe_denoise
 ```
 
-Pausing after the "denoise" step allows you to make changes before proceeding:
+Pausing after the *denoise* step allows you to make changes before proceeding:
 
-* Check the table summaries and representative sequence lengths to determine if DADA2 or Deblur parameters need to be modified. If so, you can rename or delete the output directories and then rerun the "denoise" rule.
+* Check the table summaries and representative sequence lengths to determine if DADA2 or Deblur parameters need to be modified. If so, you can rename or delete the output directories and then rerun the *denoise* rule.
 * View the table visualization to decide an appropriate subsampling (rarefaction) depth. Then modify the parameters "alpha_max_depth" and "core_sampling_depth" in `config.yaml`.
-* Filter your biom table and representative sequences to remove unwanted sequences. For example, if your amplicon is 16S rRNA, you may want to filter out chloroplast/mitochondria sequences. You should keep the same filenames so that Snakemake will recognize them; you can save the old versions with different names if you don't want to overwrite them.
 
-After you are satisfied with your parameters and files, run the "diversity" rule:
-
-```
-snakemake dada2_pe_diversity
-```
-
-Finally, run the "report" rule:
+After you are satisfied with your parameters and files, run the *taxonomy* rule:
 
 ```
-snakemake dada2_pe_report
+snakemake dada2_pe_taxonomy
+```
+
+You may wish to pause again to examine the taxonomy summary and bar plot. Here you have the option to *filter* your feature table and representative sequences by taxonomy or feature ID; see the Wiki's [Run](https://github.com/lukenoaa/tourmaline/wiki/4-Run) page for instructions. For now, let's run the workflow without filtering. When you do filter your data, all output from that point on will go in a separate folder so you can compare output with and without filtering.
+
+Continue with the *diversity* rule (for unfiltered data):
+
+```
+snakemake dada2_pe_diversity_unfiltered
+```
+
+Finally, run the *report* rule (for unfiltered data):
+
+```
+snakemake dada2_pe_report_unfiltered
 ```
 
 #### Troubleshooting
 
 * The whole workflow should take ~3–5 minutes to complete with the test data. A normal dataset may take several hours to complete.
 * If any of the above commands don't work, read the error messages carefully, try to figure out what went wrong, and attempt to fix the offending file. A common issue is the file paths in your FASTQ manifest file need to be updated.
+* Do not use the `--cores` option. Tourmaline should be run with 1 core (default).
 
 #### Power tips
 
-* The whole workflow can be run with just the command `snakemake dada2_pe_report`. This is advisable only if your parameters are already optimized.
-* If you want to make a fresh run and not save the previous output, simply delete the output directories (e.g., `02-output-{method}` and `03-report`) generated in the previous run.
+* The whole workflow can be run with just the command `snakemake dada2_pe_report_unfiltered`  (without filtering representative sequences) or  `snakemake dada2_pe_report_filtered`  (after filtering representative sequences). Warning: If your parameters are not optimized, the results will be suboptimal (garbage in, garbage out).
+* If you want to make a fresh run and not save the previous output, simply delete the output directories (e.g., `02-output-{method}-{filter}` and `03-report`) generated in the previous run.
+

@@ -220,8 +220,15 @@ dada2pe_trunc_len_r: 190
 dada2se_trunc_len: 240
 deblur_trim_length: 240
 classify_method: consensus-blast
+exclude_terms: mitochondria,chloroplast,eukaryota
+repseqs_to_filter: 00-data/repseqs_to_filter.tsv
+odseq_distance_metric: affine
+odseq_bootstrap_replicates: 1000
+odseq_threshold: 0.025
 core_sampling_depth: 500
 alpha_max_depth: 500
+beta_group_column: region
+report_theme: github
 ```
 
 #### Your data
@@ -229,16 +236,23 @@ alpha_max_depth: 500
 Edit the configuration file `config.yaml` to change PCR locus/primers, DADA2/Deblur parameters, rarefaction depth and possibly others parameters:
 
 ```
-pcr_locus           -> change to your PCR locus
-pcr_primer_fwd      -> change to your forward primer (taxon-specific region only)
-pcr_primer_rev      -> change to your reverse primer (taxon-specific region only)
-dada2pe_trunc_len_f -> change to maximize length but remove low quality ends
-dada2pe_trunc_len_r -> change to maximize length but remove low quality ends
-dada2se_trunc_len   -> change to maximize length but remove low quality ends
-deblur_trim_length  -> change to maximize length but remove low quality ends
-classify_method     -> choose from: consensus-blast, naive-bayes
-core_sampling_depth -> increase to desired rarefaction depth
-alpha_max_depth     -> increase to desired rarefaction depth
+pcr_locus                  -> change to your PCR locus
+pcr_primer_fwd             -> change to your forward primer (taxon-specific region only)
+pcr_primer_rev             -> change to your reverse primer (taxon-specific region only)
+dada2pe_trunc_len_f        -> change to maximize length but remove low quality ends
+dada2pe_trunc_len_r        -> change to maximize length but remove low quality ends
+dada2se_trunc_len          -> change to maximize length but remove low quality ends
+deblur_trim_length         -> change to maximize length but remove low quality ends
+classify_method            -> choose method from: consensus-blast, naive-bayes
+exclude_terms              -> specify terms to find in taxonomy (case-insensitive) to filter out
+repseqs_to_filter          -> edit file repseqs_to_filter.tsv with featureids to filter out
+odseq_distance_metric      -> choose metric from: linear, affine
+odseq_bootstrap_replicates -> number of bootstrap replicates for odseq
+odseq_threshold            -> threshold for bootstrap probability distribution
+core_sampling_depth        -> increase to desired rarefaction depth
+alpha_max_depth            -> increase to desired rarefaction depth
+beta_group_column          -> choose a column in your metadata to test beta-diversity group significance
+report_theme               -> choose theme from: github, gothic, newsprint, night, pixyll, whitey
 ```
 
 ##### ℹ️ Helper script

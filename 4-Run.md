@@ -1,3 +1,5 @@
+*STILL NEEDS UPDATES TO INCLUDE FILTERING*
+
 ## Run Snakemake
 
 Now we are ready to start running Tourmaline commands using the `snakemake` command. In the file paths below, **`{method}`** is one of:
@@ -98,6 +100,10 @@ The primary output files are:
 * Metadata summary as Markdown file
 * Report as Markdown file
 * Report at HTML file
+
+### Filter and repeat
+
+Filter your biom table and representative sequences to remove unwanted sequences. For example, if your amplicon is 16S rRNA, you may want to filter out chloroplast/mitochondria sequences. You should keep the same filenames so that Snakemake will recognize them; you can save the old versions with different names if you don't want to overwrite them.
 
 ## Check the output
 
