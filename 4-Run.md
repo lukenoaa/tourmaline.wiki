@@ -121,6 +121,22 @@ After completing denoising and core diversity analyses, determine if the results
 
 Snakemake works by executing rules, defined in the `Snakefile`. Rules specify commands and outputs but most critically inputs, which dictate which other rules must be run beforehand to generate those inputs. By defining pseudo-rules at the beginning of the `Snakefile`, we can specify desired endpoint targets as "inputs" that force execution of the whole workflow or just part of it. When a Snakemake command is run, only those rules that need to be executed to produce the requested target will be run. Before proceeding, you should familiarize yourself with Snakemake using the [documentation](https://snakemake.readthedocs.io) or follow the tutorial [here](https://github.com/cuttlefishh/tutorials/tree/master/snakemake) to create your own simple Snakemake workflow and understand how it works.
 
+#### Dry run and print shell commands
+
+To see which jobs (rules) and commands will be run by the workflow, use the options `--dryrun` and `--printshellcmds`, respectively. `--dryrun` will prevent the workflow from being executed. `--printshellcmds` can be used with our without `--dryrun`:
+
+```
+snakemake dada2_pe_denoise --dryrun --printshellcmds
+```
+
+#### Cleanup metadata for file
+
+If a file is being regenerated when you think it shouldn't be, or a symbolic link is not being recognized, it might help to cleanup the metadata of that file. Cleaning up the metadata means that snakemake removes any tracked version info, and any marks that files are incomplete. Do do this, run:
+
+```
+snakemake --cleanup-metadata <filenames>
+```
+
 #### Directed Acyclic Graph (DAG)
 
 Snakemake provides the command option `--dag` to generate a directed acyclic graph (DAG) of the jobs (rules) that will be run. The DAG is basically a graph that shows the flow and order of rules to reach your desired target. For example, to get a graph (PNG file) of the rules run when setting the rule `snakemake dada2_pe_denoise` as your target, run this command:
@@ -129,11 +145,4 @@ Snakemake provides the command option `--dag` to generate a directed acyclic gra
 snakemake dada2_pe_denoise --dag | dot -Tpng > dag.png
 ```
 
-#### Dry run and print shell commands
-
-To see which jobs (rules) and commands will be run by the workflow, use the options `--dryrun` and `--printshellcmds`, respectively. `--dryrun` will prevent the workflow from being executed. `--printshellcmds` can be used with our without `--dryrun`:
-
-```
-snakemake dada2_pe_denoise --dryrun --printshellcmds
-```
 
