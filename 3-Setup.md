@@ -40,6 +40,88 @@ scripts/initialize_dir_from_existing_tourmaline_dir.sh /path/to/existing/tourmal
 
 You may get error messages if some files don't exist, but it should have copied the files that were there. Check all the files. If everything looks good, you can breeze through the rest of the setup. You only need to make any new changes you want to the parameters in `config.yaml`.
 
+## Snakefile
+
+*Set the symbolic link for the Snakefile corresponding to your operating system (Mac or Linux).*
+
+The Snakefile—named `Snakefile` and residing in the top-level directory—contains all the commands of the workflow. Tourmaline comes with Snakefiles for both Mac and Linux operating systems, which account for differences between commands on the two systems (e.g., md5/md5sum, gzcat/zcat).
+
+Navigate back to your top-level Tourmaline directory and activate the Snakefile for your system by setting a symbolic link:
+
+```
+cd $PRJ/tourmaline-test
+
+# if you have a mac system
+ln -s Snakefile_mac Snakefile
+
+# if you have a linux system
+ln -s Snakefile_linux Snakefile
+```
+
+You can see where your symbolic links point with the command `ls -l`. When you run Snakemake/Tourmaline, it will use whichever file `Snakefile` points to.
+
+## Config file 
+
+*Edit the config file to contain the file paths and parameters you want to use.*
+
+The configuration file—named `config.yaml` and residing in the top-level directory—contains all of the parameters that are editable for a Tourmaline run. Always make sure the parameters are appropriate for your dataset. (Note: If you are comfortable editing Python code, it is possible to change more parameters by editing `Snakefile_mac` or `Snakefile_linux`, depending on your operating system.)
+
+#### Test data
+
+The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low (1000 sequences per sample) and the sequences are long (2x300 bp; 269 and 268 bp after trimming primers) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline. 
+
+```
+pcr_locus: 16S-EMP
+pcr_primer_fwd: GTGYCAGCMGCCGCGGTAA
+pcr_primer_rev: GGACTACNVGGGTWTCTAAT
+dada2pe_trunc_len_f: 240
+dada2pe_trunc_len_r: 190
+dada2se_trunc_len: 240
+deblur_trim_length: 240
+classify_method: consensus-blast
+exclude_terms: mitochondria,chloroplast,eukaryota
+odseq_distance_metric: affine
+odseq_bootstrap_replicates: 1000
+odseq_threshold: 0.025
+core_sampling_depth: 500
+alpha_max_depth: 500
+beta_group_column: region
+report_theme: github
+```
+
+#### Your data
+
+Edit the configuration file `config.yaml` to change PCR locus/primers, DADA2/Deblur parameters, rarefaction depth and possibly others parameters:
+
+```
+pcr_locus                  -> change to your PCR locus
+pcr_primer_fwd             -> change to your forward primer (taxon-specific region only)
+pcr_primer_rev             -> change to your reverse primer (taxon-specific region only)
+dada2pe_trunc_len_f        -> change to maximize length but remove low quality ends
+dada2pe_trunc_len_r        -> change to maximize length but remove low quality ends
+dada2se_trunc_len          -> change to maximize length but remove low quality ends
+deblur_trim_length         -> change to maximize length but remove low quality ends
+classify_method            -> choose method from: consensus-blast, naive-bayes
+exclude_terms              -> specify terms to find in taxonomy (case-insensitive) to filter out
+odseq_distance_metric      -> choose metric from: linear, affine
+odseq_bootstrap_replicates -> number of bootstrap replicates for odseq
+odseq_threshold            -> threshold for bootstrap probability distribution
+core_sampling_depth        -> increase to desired rarefaction depth
+alpha_max_depth            -> increase to desired rarefaction depth
+beta_group_column          -> choose a column in your metadata to test beta-diversity group significance
+report_theme               -> choose theme from: github, gothic, newsprint, night, pixyll, whitey
+```
+
+##### ℹ️ Helper script
+
+The script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths. For example, the test parameters above were determined by running this script on the .fastq.gz test sequences in `00-data`, which have had 5' primer sequences removed.
+
+```
+scripts/fastqc_per_base_sequence_quality_dropoff.py \
+--input /path/to/fastq/fastqc-R1/multiqc_data/mqc_fastqc_per_base_sequence_quality_plot_1.txt \
+--cutoff 0.85
+```
+
 ## Reference database
 
 *Format reference sequences and taxonomy for QIIME 2, if not done already.*
@@ -52,7 +134,7 @@ Reference sequences and taxonomy are used by QIIME 2 to assign taxonomy to the r
 
 The reference sequence (.fasta) and taxonomy (.tsv) files, and their derived QIIME 2 archives (.qza), can be used for multiple studies and need only exist in one place on your computer. Therefore, it is best to store these files in a special directory for databases, then create symbolic links in the respective project subdirectories. This is the shell variable "$DB" location you defined above.
 
-If you get a Snakemake error like, "Missing input files for rule import_ref_seqs: 00-data/refseqs.fna", you can fix this either by placing the reference sequence (.fasta) and taxonomy (.tsv) files in `00-data` or by placing their derived QIIME 2 archives (.qza) in `01-imported`. You will do the latter below.
+When you run Snakemake, if you get an error like, "Missing input files for rule import_ref_seqs: 00-data/refseqs.fna", you can fix this either by placing the reference sequence (.fasta) and taxonomy (.tsv) files in `00-data` or by placing their derived QIIME 2 archives (.qza) in `01-imported`. You will do the latter below.
 
 #### Test data
 
@@ -206,88 +288,4 @@ ln -s $PRJ/metadata/manifest_pe.csv manifest_pe.csv
 ##### ℹ️ Helper script
 
 Remember, as we saw above in the section **Initialize from an existing Tourmaline directory**, if you've done all the steps above once, you can use the script `initialize_dir_from_existing_tourmaline_dir.sh` to copy all those files to a new directory for future instances of Tourmaline.
-
-## Config file 
-
-*Edit the config file to contain the file paths and parameters you want to use.*
-
-The configuration file—named `config.yaml` and residing in the top-level directory—contains all of the parameters that are editable for a Tourmaline run. Always make sure the parameters are appropriate for your dataset. (Note: If you are comfortable editing Python code, it is possible to change more parameters by editing `Snakefile_mac` or `Snakefile_linux`, depending on your operating system.)
-
-#### Test data
-
-The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low (1000 sequences per sample) and the sequences are long (2x300 bp; 269 and 268 bp after trimming primers) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline. 
-
-```
-pcr_locus: 16S-EMP
-pcr_primer_fwd: GTGYCAGCMGCCGCGGTAA
-pcr_primer_rev: GGACTACNVGGGTWTCTAAT
-dada2pe_trunc_len_f: 240
-dada2pe_trunc_len_r: 190
-dada2se_trunc_len: 240
-deblur_trim_length: 240
-classify_method: consensus-blast
-exclude_terms: mitochondria,chloroplast,eukaryota
-repseqs_to_filter: 00-data/repseqs_to_filter.tsv
-odseq_distance_metric: affine
-odseq_bootstrap_replicates: 1000
-odseq_threshold: 0.025
-core_sampling_depth: 500
-alpha_max_depth: 500
-beta_group_column: region
-report_theme: github
-```
-
-#### Your data
-
-Edit the configuration file `config.yaml` to change PCR locus/primers, DADA2/Deblur parameters, rarefaction depth and possibly others parameters:
-
-```
-pcr_locus                  -> change to your PCR locus
-pcr_primer_fwd             -> change to your forward primer (taxon-specific region only)
-pcr_primer_rev             -> change to your reverse primer (taxon-specific region only)
-dada2pe_trunc_len_f        -> change to maximize length but remove low quality ends
-dada2pe_trunc_len_r        -> change to maximize length but remove low quality ends
-dada2se_trunc_len          -> change to maximize length but remove low quality ends
-deblur_trim_length         -> change to maximize length but remove low quality ends
-classify_method            -> choose method from: consensus-blast, naive-bayes
-exclude_terms              -> specify terms to find in taxonomy (case-insensitive) to filter out
-repseqs_to_filter          -> edit file repseqs_to_filter.tsv with featureids to filter out
-odseq_distance_metric      -> choose metric from: linear, affine
-odseq_bootstrap_replicates -> number of bootstrap replicates for odseq
-odseq_threshold            -> threshold for bootstrap probability distribution
-core_sampling_depth        -> increase to desired rarefaction depth
-alpha_max_depth            -> increase to desired rarefaction depth
-beta_group_column          -> choose a column in your metadata to test beta-diversity group significance
-report_theme               -> choose theme from: github, gothic, newsprint, night, pixyll, whitey
-```
-
-##### ℹ️ Helper script
-
-The script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths. For example, the test parameters above were determined by running this script on the .fastq.gz test sequences in `00-data`, which have had 5' primer sequences removed.
-
-```
-scripts/fastqc_per_base_sequence_quality_dropoff.py \
---input /path/to/fastq/fastqc-R1/multiqc_data/mqc_fastqc_per_base_sequence_quality_plot_1.txt \
---cutoff 0.85
-```
-
-## Snakefile
-
-*Set the symbolic link for the Snakefile corresponding to your operating system (Mac or Linux).*
-
-The Snakefile—named `Snakefile` and residing in the top-level directory—contains all the commands of the workflow. Tourmaline comes with Snakefiles for both Mac and Linux operating systems, which account for differences between commands on the two systems (e.g., md5/md5sum, gzcat/zcat).
-
-Navigate back to your top-level Tourmaline directory and activate the Snakefile for your system by setting a symbolic link:
-
-```
-cd $PRJ/tourmaline-test
-
-# if you have a mac system
-ln -s Snakefile_mac Snakefile
-
-# if you have a linux system
-ln -s Snakefile_linux Snakefile
-```
-
-You can see where your symbolic links point with the command `ls -l`. When you run Snakemake/Tourmaline, it will use whichever file `Snakefile` points to.
 

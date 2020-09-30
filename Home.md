@@ -19,13 +19,14 @@ Ready to get started? If this is your first time using Tourmaline or Snakemake, 
 
 ## Quick Start
 
-Tourmaline provides Snakemake rules for DADA2 (single-end and paired-end) and Deblur (single-end). For each type of processing, there are five steps:
+Tourmaline provides Snakemake rules for DADA2 (single-end and paired-end) and Deblur (single-end). For each type of processing, there are four steps:
 
 1. the *denoise* rule imports FASTQ data and runs denoising, generating a feature table and representative sequences;
 2. the *taxonomy* rule assigns taxonomy to representative sequences;
-3. the *filter* rule (optional) filters out undesired taxonomic groups or individual sequences from the feature table and representative sequences;
-4. the *diversity* rule does (on filtered or unfiltered data) representative sequence curation, core diversity analyses, and alpha and beta group significance; and
-5. the *report* rule generates (on filtered or unfiltered data) an HTML report of the outputs plus metadata, inputs, and parameters.
+3. the *diversity* rule does representative sequence curation, core diversity analyses, and alpha and beta group significance; and
+5. the *report* rule generates an HTML report of the outputs plus metadata, inputs, and parameters.
+
+Steps 2–4 have *unfiltered* and *filtered* modes, the difference being that in the *taxonomy* step of *filtered* mode, undesired taxonomic groups or individual sequences from the representative sequences and feature table are removed. The *diversity* and *report* rules are the same for *unfiltered* and *filtered* modes, except the output goes into separate subdirectories.
 
 ### Install
 
