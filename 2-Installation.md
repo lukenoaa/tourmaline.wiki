@@ -53,7 +53,7 @@ Tourmaline comes with the following helper scripts in the `scripts` directory. S
 scripts/initialize_dir_from_existing_tourmaline_dir.sh /path/to/existing/tourmaline
 ```
 
-*create_manifest_from_fastq_directory.py* – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
+*create_manifest_from_fastq_directory.py* – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}"; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
 
 ```
 scripts/create_manifest_from_fastq_directory.py /path/to/fastq/dir \
@@ -71,7 +71,7 @@ scripts/match_manifest_to_metadata.py 00-data/metadata.tsv /path/to/demux/data/M
 
 ```
 scripts/fastqc_per_base_sequence_quality_dropoff.py \
---input /path/to/fastq/fastqc-R1/multiqc_data/mqc_fastqc_per_base_sequence_quality_plot_1.txt \
+--input /path/to/fastqc-R1/multiqc_data/mqc_fastqc_per_base_sequence_quality_plot_1.txt \
 --cutoff 0.85
 ```
 
@@ -79,15 +79,15 @@ scripts/fastqc_per_base_sequence_quality_dropoff.py \
 
 ```
 scripts/detect_amplicon_locus.py \
--i 02-output-dada2-pe/00-table-repseqs/representative_sequences.fasta \
-> 02-output-dada2-pe/00-table-repseqs/representative_sequences_amplicon_type.txt
+-i 02-output-dada2-pe/00-table-repseqs/repseqs.fasta \
+> 02-output-dada2-pe/00-table-repseqs/repseqs_amplicon_type.txt
 ```
 
 *fastaLengths.pl* – Calculate the length of every sequence in a fasta file. Used by rule `repseq_length_distribution`.
 
 ```
-scripts/fastaLengths.pl 02-output-dada2-pe/00-table-repseqs/representative_sequences.fasta \
-> 02-output-dada2-pe/00-table-repseqs/representative_sequences_lengths.txt
+scripts/fastaLengths.pl 02-output-dada2-pe/00-table-repseqs/repseqs.fasta \
+> 02-output-dada2-pe/00-table-repseqs/repseqs_lengths.txt
 ```
 
 *run_odseq.R* – Determine which representative sequences are likely to be outliers using the R package *odseq*. Used by rule `alignment_detect_outliers`.

@@ -13,7 +13,7 @@ Tourmaline is an amplicon sequence processing workflow for Illumina sequence dat
   - **On-demand commands** mean that only the commands required for output files not yet generated are run, saving time and computation when re-running part of a workflow.
 * **Parameter optimization.** The configuration file and standard directory structure make it simple to test and compare different parameter sets to optimize your workflow. Included code helps choose read truncation parameters and identify outliers in representative sequences (ASVs).
 * **Reports.** Every Tourmaline run produces an HTML report containing a summary of your metadata and outputs, with links to web-viewable QIIME 2 visualization files.
-* **Tourmaline Toolkit.** Analyze multiple outputs programmatically using the provided code and notebooks written in R and Python.
+* **Downstream analysis.** Analyze the output of single or multiple Tourmaline runs programmatically, with qiime2R in R or the QIIME 2 Artifact API in Python, using the provided R and Python notebooks or your own code.
 
 Ready to get started? If this is your first time using Tourmaline or Snakemake, you may want to browse the Wiki pages on the right. If you want to get started right away, check out the Quick Start below.
 
@@ -73,7 +73,9 @@ scripts/initialize_dir_from_existing_tourmaline_dir.sh /PATH/TO/EXISTING/TOURMAL
 
 ### Run Snakemake
 
-Shown here is the DADA2 paired-end workflow. From the `tourmaline` directory (which you may rename), run Snakemake with the *denoise* rule as the target:
+Shown here is the DADA2 paired-end workflow. See the Wiki's [Run](https://github.com/lukenoaa/tourmaline/wiki/4-Run) page for complete instructions on all steps, denoising methods, and filtering modes.
+
+From the `tourmaline` directory (which you may rename), run Snakemake with the *denoise* rule as the target:
 
 ```
 snakemake dada2_pe_denoise
@@ -83,14 +85,15 @@ Pausing after the *denoise* step allows you to make changes before proceeding:
 
 * Check the table summaries and representative sequence lengths to determine if DADA2 or Deblur parameters need to be modified. If so, you can rename or delete the output directories and then rerun the *denoise* rule.
 * View the table visualization to decide an appropriate subsampling (rarefaction) depth. Then modify the parameters "alpha_max_depth" and "core_sampling_depth" in `config.yaml`.
+* Decide whether to filter your feature table and representative sequences by taxonomy or feature ID. After the *taxonomy* step, you can examine the taxonomy summary and bar plot to aid your decision. If you do filter your data, all output from that point on will go in a separate folder so you can compare output with and without filtering.
 
-After you are satisfied with your parameters and files, run the *taxonomy* rule:
+#### Unfiltered mode
+
+For now, let's run the workflow without filtering. If you are satisfied with your parameters and files, run the *taxonomy* rule (for unfiltered data):
 
 ```
-snakemake dada2_pe_taxonomy
+snakemake dada2_pe_taxonomy_unfiltered
 ```
-
-You may wish to pause again to examine the taxonomy summary and bar plot. Here you have the option to *filter* your feature table and representative sequences by taxonomy or feature ID; see the Wiki's [Run](https://github.com/lukenoaa/tourmaline/wiki/4-Run) page for instructions. For now, let's run the workflow without filtering. When you do filter your data, all output from that point on will go in a separate folder so you can compare output with and without filtering.
 
 Continue with the *diversity* rule (for unfiltered data):
 
@@ -102,6 +105,31 @@ Finally, run the *report* rule (for unfiltered data):
 
 ```
 snakemake dada2_pe_report_unfiltered
+```
+
+#### Filtered mode
+
+Filtering is done on representative sequences and the feature table, and downstream outputs will be filtered; the taxonomy file itself is not filtered. Filtering can be done by taxonomy keywords and/or by feature IDs of specific representative sequences. To filter by these two methods, before running *taxonomy_filtered*:
+
+* Taxonomy keyword: Place the keywords in `config.yaml` in the field "exclude_terms", separated by commas. Searching is not case-sensitive.
+* Specific representative sequences: Go to `2-output-dada2-pe-unfiltered/02-alignment-tree` and copy or merge `repseqs_to_filter_outliers.tsv` and/or `repseqs_to_filter_unassigned.tsv` to  `00-data/repseqs_to_filter_dada2-pe.tsv`. If merging the two files, take care to remove duplicate feature IDs, because duplicates will cause the filtering step to fail.
+
+Now we are ready to filter the representative sequences and feature table, generate new summaries, and generate a new taxonomy bar plot, by running the *taxonomy* rule (for filtered data):
+
+```
+snakemake dada2_pe_taxonomy_filtered
+```
+
+Continue with the *diversity* rule (for filtered data):
+
+```
+snakemake dada2_pe_diversity_filtered
+```
+
+Finally, run the *report* rule (for filtered data):
+
+```
+snakemake dada2_pe_report_filtered
 ```
 
 #### Troubleshooting

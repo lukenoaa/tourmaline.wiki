@@ -1,4 +1,4 @@
-*STILL NEEDS UPDATES TO INCLUDE FILTERING*
+*STILL NEEDS UPDATES TO INCLUDE FILTERING -- REPLACE WITH TABLE S1 (RE-GENERATED WITH FINAL WORKFLOW)*
 
 The results will be placed in organized directories inside your Tourmaline directory. The output files of each command are shown for DADA2 paired-end.
 

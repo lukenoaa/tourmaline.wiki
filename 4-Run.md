@@ -2,11 +2,16 @@
 
 ## Run Snakemake
 
-Now we are ready to start running Tourmaline commands using the `snakemake` command. In the file paths below, **`{method}`** is one of:
+Now we are ready to start running Tourmaline commands using the `snakemake` command. In the file paths below, `{method}` is one of:
 
-* **`dada2-se`** (single-end DADA2)
-* **`dada2-pe`** (paired-end DADA2)
-* **`deblur-se`** (single-end Deblur)
+* `dada2-se` – single-end DADA2
+* `dada2-pe` – paired-end DADA2
+* `deblur-se` – single-end Deblur
+
+and `{filter}` is one of:
+
+* `unfiltered` – no filtering of representative sequences and feature tables 
+* `filtered` – filtering of representative sequences and feature tables by taxonomy and/or feature ID
 
 ### Import data + Denoise
 
