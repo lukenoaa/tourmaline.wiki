@@ -4,17 +4,10 @@
 
 Every time you run Tourmaline on a new dataset—or with new parameters on the same dataset—you will clone (download) a fresh copy of the Tourmaline GitHub repository (directory and contents) to your computer. This allows Snakemake to run smoothly without having to account for previous inputs and outputs. If you don't want to save the output from a previous run, it is fine to delete the output and re-run the Tourmaline commands in the same directory.
 
-We'll use shell variables to reference our project and databases directories. In the code below, replace "/PATH/TO/PROJECT" with the full path to your project directory and "/PATH/TO/DATABASES" with the full path on your computer where you keep reference databases:
+Navigate to your project directory and clone the Tourmaline repository there. If using the Docker container, a good place to use as your project directory is `/data`:
 
 ```
-PRJ=/PATH/TO/PROJECT
-DB=/PATH/TO/DATABASES
-```
-
-Navigate to your project directory and clone the Tourmaline repository there:
-
-```
-cd $PRJ
+cd /data # or your project directory
 git clone https://github.com/aomlomics/tourmaline.git
 ```
 
@@ -28,7 +21,7 @@ mv tourmaline tourmaline-test
 
 If you want to re-run Tourmaline on an existing dataset with a new set of parameters (and keep the output from your old parameters), you'll want to clone a fresh copy of the Tourmaline GitHub repository but then initialize it with all the parameters, files, and links you set up before. 
 
-##### ℹ️ Helper script
+**Helper script to initialize Tourmaline directory**
 
 After you clone a fresh copy of the Tourmaline GitHub repository, go inside that newly downloaded Tourmaline directory and run the script `initialize_dir_from_existing_tourmaline_dir.sh`. This will copy the `config.yaml` and `Snakefile` from an existing Tourmaline directory, remove the test files, then copy the data files and symlinks from the existing Tourmaline directory.
 
@@ -112,7 +105,7 @@ beta_group_column          -> choose a column in your metadata to test beta-dive
 report_theme               -> choose theme from: github, gothic, newsprint, night, pixyll, whitey
 ```
 
-##### ℹ️ Helper script
+**Helper script to choose sequence truncation lengths**
 
 The script `fastqc_per_base_sequence_quality_dropoff.py` can be used to determine the position where median per base sequence quality drops below some fraction (default: 0.90) of its maximum value, which may be a good way to determine truncation (DADA2) and trim (Deblur) lengths. For example, the test parameters above were determined by running this script on the .fastq.gz test sequences in `00-data`, which have had 5' primer sequences removed.
 
@@ -126,10 +119,22 @@ scripts/fastqc_per_base_sequence_quality_dropoff.py \
 
 *Format reference sequences and taxonomy for QIIME 2, if not done already.*
 
-Reference sequences and taxonomy are used by QIIME 2 to assign taxonomy to the representative sequences you get from DADA2 and Deblur. Any marker gene (amplicon locus) can be used with Tourmaline. The only requirement is that the reference sequence (.fasta) and taxonomy (.tsv) files are formatted for QIIME 2. Here is what they should look like:
+Reference sequences and taxonomy are used by QIIME 2 to assign taxonomy to the representative sequences you get from DADA2 and Deblur. Any marker gene (amplicon locus) can be used with Tourmaline. The only requirement is that the reference sequence (.fasta) and taxonomy (.tsv) files are formatted for QIIME 2: the sequence IDs in the two files must match, and the taxonomy must have two tab-delimited columns where the second column is taxonomic levels delimited by semicolons. Here is what they should look like (shortened for simplicity):
+
+`refseqs.fna`
 
 ```
+>AB302407.1.2962
+TCCGGTTGATCCTGCCGGACCCGACCGCTATCGGGGTAGGGCTAAGCCATGCGA
+>KU725476.45629.48552
+AGAGTTTGATCCTGGCTCAGGATGAACGCTGGCGGCATGCTTAACACATGCAAG
+```
 
+`reftax.tsv`
+
+```
+AF352532.1.1501	D_0__Bacteria;D_1__Patescibacteria;D_2__Parcubacteria;D_3__GW2011-GWA2-46-7
+KM650414.1.1439	D_0__Bacteria;D_1__Firmicutes;D_2__Clostridia;D_3__Clostridiales
 ```
 
 The reference sequence (.fasta) and taxonomy (.tsv) files, and their derived QIIME 2 archives (.qza), can be used for multiple studies and need only exist in one place on your computer. Therefore, it is best to store these files in a special directory for databases, then create symbolic links in the respective project subdirectories. This is the shell variable "$DB" location you defined above.
@@ -212,21 +217,23 @@ The FASTQ manifest files—named `manifest_se.csv` and `manifest_pe.csv` and fou
 
 #### Test data
 
-To run the test data, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/myproject`, these commands will set up the manifest files appropriately:
+To run the test data, unless you are using the Docker container, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/myproject`, these commands will set up the manifest files appropriately:
 
 ```
 cd /Users/me/myproject/tourmaline-test/00-data
-cat manifest_pe.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
+cat manifest_pe.csv | sed 's|/data/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
 mv temp manifest_pe.csv 
-cat manifest_se.csv | sed 's|/PATH/TO/PROJECT/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
+cat manifest_se.csv | sed 's|/data/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
 mv temp manifest_se.csv
 ```
+
+If you are using the Docker container and you cloned Tourmaline into `/data`, you don't need to modify the manifest files!
 
 #### Your data
 
 Using the sample names in your metadata file and the absolute filepaths of the forward and reverse demultiplexed gzipped sequence files for each sample, create your FASTQ manifest file.
 
-##### ℹ️ Helper scripts
+**Helper scripts to create FASTQ manifest files**
 
 Two scripts are provided to help you create your FASTQ manifest files:
 
@@ -242,6 +249,12 @@ scripts/create_manifest_from_fastq_directory.py /path/to/fastq/dir \
 ```
 scripts/match_manifest_to_metadata.py 00-data/metadata.tsv /path/to/demux/data/MANIFEST \
 00-data/manifest_pe.csv 00-data/manifest_se.csv
+```
+
+Another command that is very useful allows you to edit *manifest_pe.csv* to have all the correct values and then generate *manifest_se.csv* from it in a single step:
+
+```
+cat manifest_pe.csv | grep -v "reverse" > manifest_se.csv
 ```
 
 ## Metadata file
@@ -273,7 +286,7 @@ Your metadata should ideally include all of the following columns. These will be
 
 The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help formatting your metadata see [Metadata in QIIME 2](https://docs.qiime2.org/2020.8/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/).
 
-##### Symlinks to metadata and FASTQ manifest files
+**Symlinks to metadata and FASTQ manifest files**
 
 It's a good idea to keep current versions of your metadata file (and perhaps your FASTQ manifest files) in a dedicated metadata directory in your project directory. Then make a symbolic link to these files in the `00-data` directory.  Use the code below to remove the test files and create links to your own metadata and FASTQ manifest files (the files in `$PRJ/metadata` can be named however you like):
 
@@ -285,7 +298,7 @@ ln -s $PRJ/metadata/manifest_se.csv manifest_se.csv
 ln -s $PRJ/metadata/manifest_pe.csv manifest_pe.csv
 ```
 
-##### ℹ️ Helper script
+**Helper script**
 
 Remember, as we saw above in the section **Initialize from an existing Tourmaline directory**, if you've done all the steps above once, you can use the script `initialize_dir_from_existing_tourmaline_dir.sh` to copy all those files to a new directory for future instances of Tourmaline.
 
