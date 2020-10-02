@@ -11,7 +11,7 @@ snakemake dada2_pe_denoise
 # or dada2_se_denoise or deblur_se_denoise
 ```
 
-At this point, the user should determine if the DADA2 parameters need to be modified (and if so, delete the output files and rerun the `denoise` step) and when satisfied choose appropriate rarefaction depths for the parameters “alpha_max_depth” and “core_sampling_depth” in `config.yaml`. 
+At this point, the user should determine if the DADA2 parameters need to be modified (and if so, delete the output files and rerun the *denoise* step) and when satisfied choose appropriate rarefaction depths for the parameters “alpha_max_depth” and “core_sampling_depth” in `config.yaml`. 
 
 The second command is `snakemake dada2_pe_taxonomy_unfiltered`, which assigns taxonomy to the representative sequences using a Naive Bayes classifier or consensus BLAST method, visualizes the taxonomy, and generates an interactive taxa barplot. 
 
@@ -27,7 +27,7 @@ snakemake dada2_pe_diversity_unfiltered
 # or dada2_se_diversity_unfiltered or deblur_se_diversity_unfiltered
 ```
 
-The fourth and final command is `snakemake dada2_pe_report_unfiltered`, which will create a comprehensive HTML report of parameters, metadata, inputs, outputs, and visualizations in a single file. The report includes hyperlinks to QIIME 2 visualization files, which can be downloaded and drag-and-dropped into [view.qiime2.org](https://view.qiime2.org) for viewing. Filtering of representative sequences is provided by the `filtered` mode.
+The fourth and final command is `snakemake dada2_pe_report_unfiltered`, which will create a comprehensive HTML report of parameters, metadata, inputs, outputs, and visualizations in a single file. The report includes hyperlinks to QIIME 2 visualization files, which can be downloaded and drag-and-dropped into [view.qiime2.org](https://view.qiime2.org) for viewing. Filtering of representative sequences is provided by the *filtered* mode.
 
 ```
 snakemake dada2_pe_report_unfiltered
@@ -36,7 +36,7 @@ snakemake dada2_pe_report_unfiltered
 
 ### Filtered mode
 
-After viewing the `unfiltered` results—the taxonomy summary and taxa barplot, the representative sequence summary plot and table, or the list of unassigned and potential outlier representative sequences—the user may wish to filter (remove) certain taxonomic groups or representative sequences. If so, the user should first check `config.yaml` to ensure that taxa desired for exclusion are listed in “exclude_terms” and should choose feature IDs (rows) from `repseqs_to_filter_unassigned.tsv` and `repseqs_to_filter_outliers.tsv` to include in `repseqs_to_filter_dada2-pe.tsv` in `00-data`. The user can then run the `filtered` mode of the workflow.
+After viewing the *unfiltered* results—the taxonomy summary and taxa barplot, the representative sequence summary plot and table, or the list of unassigned and potential outlier representative sequences—the user may wish to filter (remove) certain taxonomic groups or representative sequences. If so, the user should first check `config.yaml` to ensure that taxa desired for exclusion are listed in “exclude_terms” and should choose feature IDs (rows) from `repseqs_to_filter_unassigned.tsv` and `repseqs_to_filter_outliers.tsv` to include in `repseqs_to_filter_dada2-pe.tsv` in `00-data`. The user can then run the *filtered* mode of the workflow.
 
 ```
 snakemake dada2_pe_denoise
