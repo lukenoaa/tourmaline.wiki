@@ -28,7 +28,7 @@ After you clone a fresh copy of the Tourmaline GitHub repository, go inside that
 From the new Tourmaline top-level directory, run this:
 
 ```
-scripts/initialize_dir_from_existing_tourmaline_dir.sh /path/to/existing/tourmaline
+scripts/initialize_dir_from_existing_tourmaline_dir.sh /path/to/tourmaline-existing
 ```
 
 You may get error messages if some files don't exist, but it should have copied the files that were there. Check all the files. If everything looks good, you can breeze through the rest of the setup. You only need to make any new changes you want to the parameters in `config.yaml`.
@@ -42,7 +42,7 @@ The Snakefile—named `Snakefile` and residing in the top-level directory—cont
 Navigate back to your top-level Tourmaline directory and activate the Snakefile for your system by setting a symbolic link:
 
 ```
-cd $PRJ/tourmaline-test
+cd /path/to/tourmaline-test
 
 # if you have a mac system
 ln -s Snakefile_mac Snakefile
@@ -137,7 +137,7 @@ AF352532.1.1501	D_0__Bacteria;D_1__Patescibacteria;D_2__Parcubacteria;D_3__GW201
 KM650414.1.1439	D_0__Bacteria;D_1__Firmicutes;D_2__Clostridia;D_3__Clostridiales
 ```
 
-The reference sequence (.fasta) and taxonomy (.tsv) files, and their derived QIIME 2 archives (.qza), can be used for multiple studies and need only exist in one place on your computer. Therefore, it is best to store these files in a special directory for databases, then create symbolic links in the respective project subdirectories. This is the shell variable "$DB" location you defined above.
+The reference sequence (.fasta) and taxonomy (.tsv) files, and their derived QIIME 2 archives (.qza), can be used for multiple studies and need only exist in one place on your computer. Therefore, it is best to store these files in a special directory for databases, then create symbolic links in the respective project subdirectories. For example, you could put your QIIME 2 databases in `~/databases/qiime2`.
 
 When you run Snakemake, if you get an error like, "Missing input files for rule import_ref_seqs: 00-data/refseqs.fna", you can fix this either by placing the reference sequence (.fasta) and taxonomy (.tsv) files in `00-data` or by placing their derived QIIME 2 archives (.qza) in `01-imported`. You will do the latter below.
 
@@ -146,7 +146,7 @@ When you run Snakemake, if you get an error like, "Missing input files for rule 
 The small test dataset included with Tourmaline is a 16S rRNA amplicon dataset sequenced using the 515F-806R primers, so we will download a 16S+18S reference database trimmed to this region (Silva 138 SSURef NR99 515F/806R region sequences and taxonomy). Please note the citations and license for this dataset [here](https://docs.qiime2.org/2020.8/data-resources/#silva-16s-18s-rrna).
 
 ```
-cd $DB
+cd ~/databases/qiime2
 wget https://data.qiime2.org/2020.8/common/silva-138-99-seqs-515-806.qza
 wget https://data.qiime2.org/2020.8/common/silva-138-99-tax-515-806.qza
 ```
@@ -154,39 +154,39 @@ wget https://data.qiime2.org/2020.8/common/silva-138-99-tax-515-806.qza
 Now navigate to the directory `01-imported` inside your new Tourmaline directory:
 
 ```
-cd $PRJ/tourmaline-test-YYYYMMDD/01-imported
+cd /path/to/tourmaline-test/01-imported
 ```
 
 Create symbolic links to the database files:
 
 ```
-ln -s $DB/silva-138-99-seqs-515-806.qza refseqs.qza
-ln -s $DB/silva-138-99-tax-515-806.qza reftax.qza
+ln -s ~/databases/qiime2/silva-138-99-seqs-515-806.qza refseqs.qza
+ln -s ~/databases/qiime2/silva-138-99-tax-515-806.qza reftax.qza
 ```
 
 #### Your data
 
-If you have reference sequence (.fasta or .fna) and taxonomy (.tsv) files, but not their derived QIIME 2 archives (.qza), place the former (as files or symbolic links) in `00-data` and Tourmaline will create the latter for you in `01-imported`. For example, if your Tourmaline directory is `$PRJ/tourmaline-myproject` and your (QIIME 2 ready) reference sequences and taxonomy are in `$DB/16s`, you could create symbolic links them using the commands below:
+If you have reference sequence (.fasta or .fna) and taxonomy (.tsv) files, but not their derived QIIME 2 archives (.qza), place the former (as files or symbolic links) in `00-data` and Tourmaline will create the latter for you in `01-imported`. For example, if your Tourmaline directory is `/path/to/tourmaline-myproject` and your (QIIME 2 ready) reference sequences and taxonomy are in `~/databases/qiime2/16s`, you could create symbolic links them using the commands below:
 
 ```
-cd $PRJ/tourmaline-myproject/00-data
-ln -s $DB/16s/16s_refseqs.fna refseqs.fna
-ln -s $DB/16s/16s_reftax.tsv reftax.tsv
+cd /path/to/tourmaline-myproject/00-data
+ln -s ~/databases/qiime2/16s/16s_refseqs.fna refseqs.fna
+ln -s ~/databases/qiime2/16s/16s_reftax.tsv reftax.tsv
 ```
 
 The first time you run Tourmaline with a given amplicon locus, the QIIME 2 archive files will be created. However, if you already have the QIIME 2 archive files or for future projects with that same amplicon locus, you can put these files in your databases directory and create symbolic links to them in `01-imported`, and Tourmaline will see these files and skip the step that creates them:
 
 ```
-cd $PRJ/tourmaline-myproject/01-imported
-ln -s $DB/16s/16s_refseqs.qza refseqs.qza
-ln -s $DB/16s/16s_reftax.qza reftax.qza
+cd /path/to/tourmaline-myproject/01-imported
+ln -s ~/databases/qiime2/16s/16s_refseqs.qza refseqs.qza
+ln -s ~/databases/qiime2/16s/16s_reftax.qza reftax.qza
 ```
 
 If you have a specific region extracted or a naive Bayes classifier created from a previous run, you can place these in `01-imported` also:
 
 ```
-ln -s $DB/16s/16s_refseqs_515f_806r.qza refseqs_extracted.qza
-ln -s $DB/16s/16s_classifier.qza classifier.qza
+ln -s ~/databases/qiime2/16s/16s_refseqs_515f_806r.qza refseqs_extracted.qza
+ln -s ~/databases/qiime2/16s/16s_classifier.qza classifier.qza
 ```
 
 For Snakemake to work with these symbolic links, you may have to run `snakemake --cleanup-metadata <filenames>` on them first.
@@ -240,7 +240,7 @@ Two scripts are provided to help you create your FASTQ manifest files:
 *create_manifest_from_fastq_directory.py* – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
 
 ```
-scripts/create_manifest_from_fastq_directory.py /path/to/fastq/dir \
+scripts/create_manifest_from_fastq_directory.py /path/to/fastq \
 00-data/manifest_pe.csv 00-data/manifest_se.csv
 ```
 
@@ -288,14 +288,14 @@ The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/sta
 
 **Symlinks to metadata and FASTQ manifest files**
 
-It's a good idea to keep current versions of your metadata file (and perhaps your FASTQ manifest files) in a dedicated metadata directory in your project directory. Then make a symbolic link to these files in the `00-data` directory.  Use the code below to remove the test files and create links to your own metadata and FASTQ manifest files (the files in `$PRJ/metadata` can be named however you like):
+It's a good idea to keep current versions of your metadata file (and perhaps your FASTQ manifest files) in a dedicated metadata directory in your project directory. Then make a symbolic link to these files in the `00-data` directory.  Use the code below to remove the test files and create links to your own metadata and FASTQ manifest files (the files in `/path/to/metadata` can be named however you like):
 
 ```
-cd $PRJ/tourmaline/00-data
+cd /path/to/tourmaline/00-data
 rm metadata.tsv manifest_se.csv manifest_pe.csv
-ln -s $PRJ/metadata/metadata.tsv metadata.tsv
-ln -s $PRJ/metadata/manifest_se.csv manifest_se.csv
-ln -s $PRJ/metadata/manifest_pe.csv manifest_pe.csv
+ln -s /path/to/metadata/metadata.tsv metadata.tsv
+ln -s /path/to/metadata/manifest_se.csv manifest_se.csv
+ln -s /path/to/metadata/manifest_pe.csv manifest_pe.csv
 ```
 
 **Helper script**
