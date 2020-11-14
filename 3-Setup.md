@@ -223,11 +223,10 @@ To run the test data, unless you are using the Docker container, you must edit t
 cd /Users/me/myproject/tourmaline-test/00-data
 cat manifest_pe.csv | sed 's|/data/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
 mv temp manifest_pe.csv 
-cat manifest_se.csv | sed 's|/data/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
-mv temp manifest_se.csv
+cat manifest_pe.csv | grep -v "reverse" > manifest_se.csv
 ```
 
-If you are using the Docker container and you cloned Tourmaline into `/data`, you don't need to modify the manifest files!
+If you are using the Docker container and you cloned `tourmaline` into `/data`, you don't need to modify the manifest files!
 
 #### Your data
 
