@@ -12,7 +12,7 @@ Tourmaline requires the following software:
 
 ## Installation options
 
-### Native installation
+### Option 1: Native installation
 
 #### Conda
 
@@ -45,7 +45,7 @@ Note: Tabview is not technically a dependency of Tourmaline, but it's incredibly
 
 Finally, you will install Tourmaline. "Installation" here is just copying the files to your computer. You will do this in the next step by "cloning" a copy of the GitHub repository.
 
-### Docker container
+### Option 2: Docker container
 
 An alternative to the native installation is a Docker container. Here are the steps to follow:
 
@@ -69,11 +69,13 @@ List your Docker images again to make sure the `tourmaline` image is there:
 docker images
 ```
 
-Now create a container (specify a volume with -v):
+Now create a container:
 
 ```
 docker run -it aomlomics/tourmaline
 ```
+
+To mount one or more local file system volumes to read/write from your container, for each volume, insert `-v /path/of/volume:/path/in/container` after `run` in the above command. To access files that aren't on a mounted volume, while running a container, use the commands `docker cp container:source_path destination_path` (container to file system) and `docker cp source_path container:destination_path` (file system to container).
 
 ## Helper scripts
 
