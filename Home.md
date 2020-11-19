@@ -42,6 +42,13 @@ pip install git+https://github.com/biocore/empress.git
 qiime dev refresh-cache
 ```
 
+Alternatively, use the Docker image to create a container with all the dependencies:
+
+```
+docker pull aomlomics/tourmaline:2020.8-1
+docker run -it aomlomics/tourmaline:2020.8-1
+```
+
 ### Setup
 
 Start by cloning the Tourmaline directory and files:
@@ -78,8 +85,7 @@ To process the **test data**:
   ```
   cd /path/to/tourmaline
   ln -s Snakefile_linux Snakefile
-```
-  
+  ```
 
 To process **your data**:
 
@@ -168,4 +174,3 @@ snakemake dada2_pe_report_filtered
 
 * The whole workflow can be run with just the command `snakemake dada2_pe_report_unfiltered`  (without filtering representative sequences) or  `snakemake dada2_pe_report_filtered`  (after filtering representative sequences). Warning: If your parameters are not optimized, the results will be suboptimal (garbage in, garbage out).
 * If you want to make a fresh run and not save the previous output, simply delete the output directories (e.g., `02-output-{method}-{filter}` and `03-report`) generated in the previous run.
-

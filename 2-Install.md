@@ -10,13 +10,15 @@ Tourmaline requires the following software:
 * R packages: msa, odseq
 * Command-line tools: pandoc, tabview
 
-## Installation steps
+## Installation options
 
-### Conda
+### Native installation
+
+#### Conda
 
 First, if you don't have Conda installed on your machine, install [Miniconda](https://conda.io/miniconda.html) for your operating system (Python 3.7+ version).
 
-### QIIME 2
+#### QIIME 2
 
 Second, install QIIME 2 in a Conda environment, if you haven't already. See the instructions at [qiime2.org](https://docs.qiime2.org/2020.8/install/native/). For example, on macOS these commands will install QIIME 2 inside a Conda environment called `qiime2-2020.8` (for Linux, change "osx" to "linux"):
 
@@ -25,7 +27,7 @@ wget https://data.qiime2.org/distro/core/qiime2-2020.8-py36-osx-conda.yml
 conda env create -n qiime2-2020.8 --file qiime2-2020.8-py36-osx-conda.yml
 ```
 
-### Snakemake and other dependencies
+#### Snakemake and other dependencies
 
 Third, activate your QIIME 2 environment and install Snakemake and other dependencies:
 
@@ -39,9 +41,39 @@ qiime dev refresh-cache
 
 Note: Tabview is not technically a dependency of Tourmaline, but it's incredibly useful for viewing tab- or comma-delimited files in your Terminal. It works like `less`; just type `tabview FILE` instead of `less FILE`. Once you've used it, you'll want to install it in every Conda environment you make!
 
-### Tourmaline
+#### Tourmaline
 
 Finally, you will install Tourmaline. "Installation" here is just copying the files to your computer. You will do this in the next step by "cloning" a copy of the GitHub repository.
+
+### Docker container
+
+An alternative to the native installation is a Docker container. Here are the steps to follow:
+
+Make sure Docker is installed on your system. If you are using a laptop or desktop machine, you can use xx (Mac) or xx (Linux or PC). If you are on a compute cluster, you may need to contact your system administrator. This command will list your Docker images and make sure the Docker daemon is running:
+
+```
+docker images
+```
+
+Make sure Docker has enough memory. On Docker for Mac, the default memory is 2 GB. Go to Preferences -> Resources -> Advanced -> Memory and increase to 8 GB or more if possible.
+
+Download the Docker image from DockerHub:
+
+```
+docker pull aomlomics/tourmaline:2020.8-1
+```
+
+List your Docker images again to make sure the `tourmaline` image is there:
+
+```
+docker images
+```
+
+Now create a container (specify a volume with -v):
+
+```
+docker run -it aomlomics/tourmaline:2020.8-1
+```
 
 ## Helper scripts
 
