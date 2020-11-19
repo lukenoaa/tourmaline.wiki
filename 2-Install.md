@@ -49,13 +49,13 @@ Finally, you will install Tourmaline. "Installation" here is just copying the fi
 
 An alternative to the native installation is a Docker container. Here are the steps to follow:
 
-Make sure Docker is installed on your system. If you are using a laptop or desktop machine, you can use xx (Mac) or xx (Linux or PC). If you are on a compute cluster, you may need to contact your system administrator. This command will list your Docker images and make sure the Docker daemon is running:
+Make sure Docker is installed on your system. If you are using a laptop or desktop machine, you can [install](https://docs.docker.com/get-docker/) Docker Desktop (Mac or Windows) or Docker (Linux). If you are on a compute cluster, you may need to contact your system administrator. This command will list your Docker images and make sure the Docker daemon is running:
 
 ```
 docker images
 ```
 
-Make sure Docker has enough memory. On Docker for Mac, the default memory is 2 GB. Go to Preferences -> Resources -> Advanced -> Memory and increase to 8 GB or more if possible.
+Make sure Docker has enough memory. On Docker for Mac, the default memory is 2 GB. Go to Preferences -> Resources -> Advanced -> Memory and increase the maximum memory to 8 GB or more if possible.
 
 Download the Docker image from DockerHub:
 
