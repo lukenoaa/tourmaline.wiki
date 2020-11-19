@@ -60,7 +60,7 @@ Make sure Docker has enough memory. On Docker for Mac, the default memory is 2 G
 Download the Docker image from DockerHub:
 
 ```
-docker pull aomlomics/tourmaline:2020.8-1
+docker pull aomlomics/tourmaline
 ```
 
 List your Docker images again to make sure the `tourmaline` image is there:
@@ -72,7 +72,7 @@ docker images
 Now create a container (specify a volume with -v):
 
 ```
-docker run -it aomlomics/tourmaline:2020.8-1
+docker run -it aomlomics/tourmaline
 ```
 
 ## Helper scripts
