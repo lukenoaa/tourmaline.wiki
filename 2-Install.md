@@ -75,7 +75,7 @@ Now create a container:
 docker run -it aomlomics/tourmaline
 ```
 
-To mount one or more local file system volumes to read/write from your container, for each volume, insert `-v /path/of/volume:/path/in/container` after `run` in the above command. To access files that aren't on a mounted volume, while running a container, use the commands `docker cp container:source_path destination_path` (container to file system) and `docker cp source_path container:destination_path` (file system to container).
+To mount one or more local file system volumes to read/write from your container, for each volume, insert `-v /path/of/volume:/path/in/container` after `run` in the above command. To access files that aren't on a mounted volume, from outside the container (running or not), use the commands `docker cp container:source_path destination_path` (container to file system) and `docker cp source_path container:destination_path` (file system to container).
 
 ## Helper scripts
 
