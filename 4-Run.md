@@ -2,6 +2,8 @@
 
 Now we are ready to start running Tourmaline commands using the `snakemake` command. In the file paths below, `{method}` is one of: `dada2-pe` (paired-end DADA2), `dada2-se` (single-end DADA2), or `deblur-se` (single-end Deblur); and `{filter}` is one of `unfiltered` (no filtering of representative sequences and feature tables) or `filtered` (filtering of representative sequences and feature tables by taxonomy and/or feature ID).
 
+Note that any of the commands below can be run with various options, including `--printshellcmds` to see the shell commands being executed and `--dryrun` to display which rules would be run but not execute them.
+
 ### Unfiltered mode
 
 The first command is `snakemake dada2_pe_denoise`, which imports the FASTQ files and the reference database (if not already present in directory `01-imported`), summarizes the FASTQ data, runs denoising using DADA2, and summarizes and visualizes the output feature table and representative sequences (for DADA2, the representative sequences are amplicon sequence variants or ASVs). 
@@ -54,6 +56,10 @@ snakemake dada2_pe_report_filtered
 
 ## Check the output
 
+#### View report
+
+#### Reality check
+
 After completing denoising and core diversity analyses, determine if the results make sense by asking the following questions:
 
 * How many sequences did I start with, and how many are left after denoising?
@@ -75,6 +81,13 @@ To see which jobs (rules) and commands will be run by the workflow, use the opti
 ```
 snakemake dada2_pe_denoise --dryrun --printshellcmds
 ```
+
+#### Regenerate specific files
+
+You can always delete any file you want to regenerate. Then there are several ways to regenerate it:
+
+* Run `snakemake FILE` and Snakemake will determine which rules (commands) need to be run to generate that file.
+* Run `snakemake RULE` where the rule generates the desired file as output.
 
 #### Cleanup metadata for file
 
