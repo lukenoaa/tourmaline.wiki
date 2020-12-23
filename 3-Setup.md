@@ -21,9 +21,9 @@ mv tourmaline tourmaline-test
 
 If you want to re-run Tourmaline on an existing dataset with a new set of parameters (and keep the output from your old parameters), you'll want to clone a fresh copy of the Tourmaline GitHub repository but then initialize it with all the parameters, files, and links you set up before. 
 
-**Helper script to initialize Tourmaline directory**
+##### Script to initialize Tourmaline directory
 
-After you clone a fresh copy of the Tourmaline GitHub repository, go inside that newly downloaded Tourmaline directory and run the script ***initialize_dir_from_existing_tourmaline_dir.sh***. This will copy the `config.yaml` and `Snakefile` from an existing Tourmaline directory, remove the test files, then copy the data files and symlinks from the existing Tourmaline directory.
+After you clone a fresh copy of the Tourmaline GitHub repository, go inside that newly downloaded Tourmaline directory and run the script ***initialize_dir_from_existing_tourmaline_dir.sh***. This will copy `config.yaml` from an existing Tourmaline directory, remove the test files, then copy the data files and symlinks from the existing Tourmaline directory.
 
 From the new Tourmaline top-level directory, run this:
 
@@ -31,27 +31,22 @@ From the new Tourmaline top-level directory, run this:
 scripts/initialize_dir_from_existing_tourmaline_dir.sh /path/to/tourmaline-existing
 ```
 
-You may get error messages if some files don't exist, but it should have copied the files that were there. Check all the files. If everything looks good, you can breeze through the rest of the setup. You only need to make any new changes you want to the parameters in `config.yaml`.
-
-## Snakefile
-
-*Set the symbolic link for the Snakefile corresponding to your operating system (Mac or Linux).*
-
-The Snakefile—named `Snakefile` and residing in the top-level directory—contains all the commands of the workflow. Tourmaline comes with Snakefiles for both Mac and Linux operating systems, which account for differences between commands on the two systems (e.g., md5/md5sum, gzcat/zcat).
-
-Navigate back to your top-level Tourmaline directory and activate the Snakefile for your system by setting a symbolic link:
+You may get error messages if some files don't exist, but it should have copied the files that were there. The files that will be copied from the existing directory to the new directory are:
 
 ```
-cd /path/to/tourmaline-test
-
-# if you have a mac system
-ln -s Snakefile_mac Snakefile
-
-# if you have a linux system
-ln -s Snakefile_linux Snakefile
+config.yaml
+00-data/manifest_pe.csv
+00-data/manifest_se.csv
+00-data/metadata.tsv
+00-data/repseqs_to_filter_dada2-pe.tsv
+00-data/repseqs_to_filter_dada2-se.tsv
+00-data/repseqs_to_filter_deblur-se.tsv
+01-imported/refseqs.qza
+01-imported/reftax.qza
+01-imported/classifier.qza
 ```
 
-You can see where your symbolic links point with the command `ls -l`. When you run Snakemake/Tourmaline, it will use whichever file `Snakefile` points to.
+Check all the files. If everything looks good, you can breeze through the rest of the setup. You only need to make any new changes you want to the parameters in `config.yaml`. In some cases you may want to delete files you want to be regenerated.
 
 ## Config file 
 
@@ -63,18 +58,25 @@ The configuration file—named `config.yaml` and residing in the top-level direc
 
 The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low (1000 sequences per sample) and the sequences are long (2x300 bp; 269 and 268 bp after trimming primers) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline.
 
-Below is the full contents of `config.yaml` with the default settings:
+Below are the full contents of `config.yaml` with the default settings:
 
 ```
-# fastq manifests and metadata
-manifest_se: 00-data/manifest_se.csv
-manifest_pe: 00-data/manifest_pe.csv
+# metadata
 metadata: 00-data/metadata.tsv
 
+# fastq data
+# option 1 - if your fastq sequences are not yet imported, the parameters below will be used to find your manifest file(s)
+manifest_pe: 00-data/manifest_pe.csv
+manifest_se: 00-data/manifest_se.csv
+# option 2 - if your fastq sequences are already in qza format, the parameters below will be used to find your qza file(s)
+fastq_pe_qza: 01-imported/fastq_pe.qza
+fastq_se_qza: 01-imported/fastq_se.qza
+
 # reference database
-# - if "qza" files are present, "text" files will be ignored
-refseqs_text: 00-data/refseqs.fna
-reftax_text: 00-data/reftax.tsv
+# option 1 - if your reference database is not yet imported, the parameters below will be used to find the fna and tsv files
+refseqs_fna: 00-data/refseqs.fna
+reftax_tsv: 00-data/reftax.tsv
+# option 2 - if your reference database is already in qza format, the parameters below will be used to find your qza file(s)
 refseqs_qza: 01-imported/refseqs.qza
 reftax_qza: 01-imported/reftax.qza
 
@@ -86,6 +88,7 @@ dada2pe_trim_left_r: 0
 dada2pe_max_ee_f: 2
 dada2pe_max_ee_r: 2
 dada2pe_trunc_q: 2
+dada2pe_pooling_method: independent
 dada2pe_chimera_method: consensus
 dada2pe_min_fold_parent_over_abundance: 1
 dada2pe_n_reads_learn: 1000000
@@ -96,6 +99,7 @@ dada2se_trunc_len: 240
 dada2se_trim_left: 0
 dada2se_max_ee: 2
 dada2se_trunc_q: 2
+dada2se_pooling_method: independent
 dada2se_chimera_method: consensus
 dada2se_min_fold_parent_over_abundance: 1
 dada2se_n_reads_learn: 1000000
@@ -148,7 +152,7 @@ odseq_threshold: 0.025 # probability to be at right of the bootstrap scores dist
 core_sampling_depth: 500
 alpha_max_depth: 500
 
-# statistics
+# beta group significance (choose a column from metadata to test)
 beta_group_column: region
 
 # report theme (choose from: github, gothic, newsprint, night, pixyll, whitey)
@@ -157,16 +161,20 @@ report_theme: github
 
 #### Your data
 
-Edit the configuration file `config.yaml` to change PCR locus/primers, DADA2/Deblur parameters, rarefaction depth and possibly others parameters. We recommend that you don't change the input filenames in the sections "fastq manifests and metadata" and "reference database", but you should consider changing the following parameters:
+Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, rarefaction depth, taxonomic classification methods, and others parameters. We recommend that you don't change the input filenames in the sections "fastq manifests and metadata" and "reference database", but you should consider changing the following parameters:
 
 ```
 dada2pe_trunc_len_f        -> change to maximize length but remove low quality ends
 dada2pe_trunc_len_r        -> change to maximize length but remove low quality ends
 dada2se_trunc_len          -> change to maximize length but remove low quality ends
 deblur_trim_length         -> change to maximize length but remove low quality ends
-classify_method            -> choose method from: consensus-blast, naive-bayes
-exclude_terms              -> specify terms to find in taxonomy (case-insensitive) to filter out
-odseq_distance_metric      -> choose metric from: linear, affine
+dada2pe_pooling_method     -> choose pseudo for pseudo-pooling or independent for no pooling
+dada2se_pooling_method     -> choose pseudo for pseudo-pooling or independent for no pooling
+dada2pe_chimera_method     -> choose pooled if pseudo-pooling otherwise consensus or none
+dada2se_chimera_method     -> choose pooled if pseudo-pooling otherwise consensus or none
+classify_method            -> choose naive-bayes for best accuracy or consensus-blast for faster results
+exclude_terms              -> specify terms to find in taxonomy to filter out (case-insensitive)
+odseq_distance_metric      -> choose metric from: linear, affine (see odseq documentation)
 odseq_bootstrap_replicates -> number of bootstrap replicates for odseq
 odseq_threshold            -> threshold for bootstrap probability distribution
 core_sampling_depth        -> increase to desired rarefaction depth
@@ -176,6 +184,8 @@ report_theme               -> choose theme from: github, gothic, newsprint, nigh
 ```
 
 See the section below "Helper script: Choose sequence truncation lengths" for helping choosing appropriate truncation (DADA2) and trim (Deblur) lengths for your configuration file.
+
+Enter `qiime dada2 denoise-paired --help` from the command line for more guidance on sequence truncation, sample pooling and chimera removal methods, and other DADA2 parameters. Enter `qiime deblur denoise-other --help` for more guidance on Deblur parameters.
 
 ## Reference database
 
@@ -249,7 +259,9 @@ KU725476<TAB>D_0__Bacteria;D_1__Proteobacteria;D_2__Alphaproteobacteria;D_3__Ric
 KP109803<TAB>D_0__Bacteria;D_1__Proteobacteria;D_2__Alphaproteobacteria;D_3__Rickettsiales;D_4__Mitochondria;D_5__Sphagnum palustre;D_6__Sphagnum palustre
 ```
 
-**Option 1:** Start with the reference sequence and taxonomy files and let Tourmaline create the QIIME 2 archives (.qza). Place the text files (or symbolic links to them) in `00-data` and Tourmaline will create the latter for you in `01-imported`. For example, if your Tourmaline directory is `/path/to/tourmaline-myproject` and your (QIIME 2-ready) reference sequences and taxonomy are in `~/databases/qiime2/16s`, you could create symbolic links them using the commands below (you can change the filenames `refseqs.fna` and `reftax.tsv` in `config.yaml`, but we don't recommend it):
+##### Option 1 (import reference database using Tourmaline)
+
+Start with the reference sequence and taxonomy files and let Tourmaline create the QIIME 2 archives (.qza). Place the text files (or symbolic links to them) in `00-data` and Tourmaline will create the latter for you in `01-imported`. For example, if your Tourmaline directory is `/path/to/tourmaline-myproject` and your (QIIME 2-ready) reference sequences and taxonomy are in `~/databases/qiime2/16s`, you could create symbolic links them using the commands below (you can change the filenames `refseqs.fna` and `reftax.tsv` in `config.yaml`, but we don't recommend it):
 
 ```
 cd /path/to/tourmaline-myproject/00-data
@@ -257,7 +269,11 @@ ln -s ~/databases/qiime2/16s/16s_refseqs.fna refseqs.fna
 ln -s ~/databases/qiime2/16s/16s_reftax.tsv reftax.tsv
 ```
 
-**Option 2:** Like Option 1 but import your reference database files yourself before running Tourmaline. Use these commands:
+##### Option 2 (import reference database on your own or use pre-imported database)
+
+Import your reference database files to qza files yourself before running Tourmaline, or use the qza files from a previous run or the internet (e.g., the Silva qza files mentioned above.
+
+To import your own reference database files, use these commands:
 
 ```
 qiime tools import \
@@ -272,7 +288,7 @@ qiime tools import \
 --output-path 01-imported/reftax.qza
 ```
 
-**Option 3:** You already have the QIIME 2 archive files, so you can put these files in your databases directory and create symbolic links to them in `01-imported`, and Tourmaline will see these files and skip the step that creates them (you can change the filenames `refseqs.qza` and `reftax.qza` in `config.yaml`, but we don't recommend it):
+If you already have the qza files, you can put them files in your databases directory (somewhere on your computer) and create symbolic links to them in `01-imported`. Tourmaline will see these files and skip the step that creates them (you can change the filenames `refseqs.qza` and `reftax.qza` in `config.yaml`, but we don't recommend it):
 
 ```
 cd /path/to/tourmaline-myproject/01-imported
@@ -291,23 +307,86 @@ For Snakemake to work with these symbolic links, you may have to run `snakemake 
 
 ## Sequence files
 
-*Demultiplex sequence data to per-sample .fastq.gz files.* 
+*List fastq.gz files in a QIIME 2 FASTQ manifest tsv file(s), or use your pre-imported FASTQ QIIME 2 archive file(s).* 
 
-Tourmaline supports amplicon sequence data that is already demultiplexed into per-sample .fastq.gz files with a manifest file (FASTQ manifest format). Hint: Gzipped files can be viewed using `zcat` (or `gzcat` on Mac) and `zless`. 
+Tourmaline requires that your amplicon sequence data is already demultiplexed. You can either keep your data as per-sample fastq.gz files with a FASTQ manifest file and let Tourmaline create the FASTQ archive (.qza) file(s), or you can use pre-imported qza file(s). 
+
+**Option 1:** FASTQ manifest and individual fastq.gz files. The FASTQ manifest files—by default named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files. Hint: Gzipped files like fastq.gz files can be viewed using `zcat` (or `gzcat` on Mac) and `zless`.
+
+**Option 2:** Sequence data already imported as a QIIME 2 archive (.qza).
 
 #### Test data
 
-The test sequence data were subsampled to 1000 sequences per sample and are provided in `00-data`. They are already demultiplexed and in ".fastq.gz" format, and the file names match those in the FASTQ manifest files and metadata file.
+We'll use Option 1 (FASTQ manifest and individual fastq.gz files) for the test data. The test sequence data were subsampled to 1000 sequences per sample and are provided in `00-data`. They are already demultiplexed and in ".fastq.gz" format, and the file names match those in the FASTQ manifest files and metadata file. To run the test data, unless you are using the Docker container, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/myproject`, these commands will set up the manifest files appropriately:
+
+```
+cd /Users/me/myproject/tourmaline-test/00-data
+cat manifest_pe.csv | sed 's|/data/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
+mv temp manifest_pe.csv 
+cat manifest_pe.csv | grep -v "reverse" > manifest_se.csv
+```
+
+If you are using the Docker container and you cloned `tourmaline` into `/data`, you don't need to modify the manifest files!
 
 #### Your data
 
-First, delete the test .fastq.gz files that came in directory `00-data`.
+First, delete the test fastq.gz files that came in directory `00-data`.
 
-Second, go to wherever your sequence data are on your computer or external drive. It is recommended that you leave the sequences where they are and just tell Tourmaline and QIIME 2 where to find them. You'll do this using the FASTQ manifest files in the next step.
+##### Demultiplex (if necessary)
 
-Third, if your sequences are not already demultiplexed, demultiplex them, then gzip the resulting per-sample FASTQ files. See the [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/) for more information on importing and demultiplexing FASTQ files. If your sequences are in multiplexed EMP format, you can use the commands `qiime tools import` to import them as type `EMPPairedEndSequences`, then `qiime demux emp-paired` to demuliplex them. Then unzip the archives and merge the manifest files, taking care to change the second column to "absolute-filepath" and ensure the sample IDs match those in your metadata file. The included script `create_manifest_from_metadata.py` can help with this.
+If your sequences are not already demultiplexed, demultiplex them, then gzip the resulting per-sample FASTQ files. See the [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/) for more information on importing and demultiplexing FASTQ files. If your sequences are in multiplexed EMP format, you can use the commands `qiime tools import` to import them as type `EMPPairedEndSequences`, then `qiime demux emp-paired` to demuliplex them.
 
-Fourth, after your sequences are demultiplexed to per-sample .fastq.gz files, you can (optionally) run some diagnostics on them:
+##### Option 1 (FASTQ manifest and individual fastq.gz files)
+
+Find the location of your sequence data on your computer or external drive. It is recommended that you leave the sequences where they are and just tell Tourmaline where to find them using the FASTQ manifest file(s) in the next step.
+
+Using the sample names in your metadata file and the absolute filepaths of the forward and reverse demultiplexed gzipped sequence files for each sample, create your FASTQ manifest file. Ensure the sample IDs match those in your metadata file. The included script `create_manifest_from_metadata.py` (see below) can help with this.
+
+Tip: Create and finalize your paired-end manifest (*manifest_pe.csv*) first, then run this command to generate the single-end manifest (*manifest_se.csv*):
+
+```
+cat manifest_pe.csv | grep -v "reverse" > manifest_se.csv
+```
+
+Two scripts are provided to help you create your FASTQ manifest files:
+
+***create_manifest_from_fastq_directory.py*** – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
+
+```
+scripts/create_manifest_from_fastq_directory.py /path/to/fastq \
+00-data/manifest_pe.csv 00-data/manifest_se.csv
+```
+
+***match_manifest_to_metadata.py*** – Given a metadata file and a FASTQ manifest file, generate two new manifest files (paired-end and single-end) corresponding to the samples in the metadata file. This can be useful if you demultiplexed from "Earth Microbiome Project (EMP) protocol" format for paired-end reads and unzipped the output to get the manifest file.
+
+```
+scripts/match_manifest_to_metadata.py 00-data/metadata.tsv /path/to/demux/data/MANIFEST \
+00-data/manifest_pe.csv 00-data/manifest_se.csv
+```
+
+##### Option 2 (pre-imported sequences as qza file)
+
+Put the qza files in `01-imported`. It is recommended that you name them (or use symbolic links to name them) `fastq_pe.qza` (paired-end data) and `fastq_se.qza` (single-end data), but you can change these filenames in `config.yaml`.
+
+If your qza file is in the correct format, the output of the command `qiime tools peek FILE` should be:
+
+Paired-end data:
+
+```
+Type:        SampleData[PairedEndSequencesWithQuality]
+Data format: SingleLanePerSamplePairedEndFastqDirFmt
+```
+
+Single-end data:
+
+```
+Type:        SampleData[SequencesWithQuality]
+Data format: SingleLanePerSampleSingleEndFastqDirFmt
+```
+
+## Sequence quality control and choice of truncation length
+
+After your sequences are demultiplexed to per-sample .fastq.gz files, you can (optionally) run some diagnostics on them:
 
 * FastQC to get error profiles and lots of other information about your sequences.
 * MultiQC to collate and summarize the FastQC results.
@@ -346,7 +425,7 @@ cd ../fastqc-R2
 multiqc --export .
 ```
 
-**Helper script: Choose sequence truncation lengths**
+##### Choose sequence truncation lengths
 
 Finally, run ***fastqc_per_base_sequence_quality_dropoff.py***, which will determine the position where median per-base sequence quality drops below some fraction (default: 0.90, here: 0.85) of its maximum value:
 
@@ -355,53 +434,6 @@ cd /path/to/tourmaline
 scripts/fastqc_per_base_sequence_quality_dropoff.py \
 --input /path/to/fastq/fastqc-R1/multiqc_data/mqc_fastqc_per_base_sequence_quality_plot_1.txt \
 --cutoff 0.85
-```
-
-## FASTQ manifest files
-
-*List .fastq.gz files in a QIIME 2 FASTQ manifest .tsv file.*
-
-The FASTQ manifest files—by default named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files.
-
-#### Test data
-
-To run the test data, unless you are using the Docker container, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/myproject`, these commands will set up the manifest files appropriately:
-
-```
-cd /Users/me/myproject/tourmaline-test/00-data
-cat manifest_pe.csv | sed 's|/data/tourmaline|/Users/me/myproject/tourmaline-test|' > temp
-mv temp manifest_pe.csv 
-cat manifest_pe.csv | grep -v "reverse" > manifest_se.csv
-```
-
-If you are using the Docker container and you cloned `tourmaline` into `/data`, you don't need to modify the manifest files!
-
-#### Your data
-
-Using the sample names in your metadata file and the absolute filepaths of the forward and reverse demultiplexed gzipped sequence files for each sample, create your FASTQ manifest file.
-
-Tip: Create and finalize your paired-end manifest (*manifest_pe.csv*) first, then run this command to generate the single-end manifest (*manifest_se.csv*):
-
-```
-cat manifest_pe.csv | grep -v "reverse" > manifest_se.csv
-```
-
-**Helper scripts: Create FASTQ manifest files**
-
-Two scripts are provided to help you create your FASTQ manifest files:
-
-***create_manifest_from_fastq_directory.py*** – Create a FASTQ manifest file from a directory of FASTQ files. This script makes the following assumptions: the first characters after the sample names are "\_S[0-9]{1,3}""; only Lane 1 data is present ("\_L001"); R1 and R2 files are both present; and only one file (with suffix "\_001") is present for each of R1 and R2.
-
-```
-scripts/create_manifest_from_fastq_directory.py /path/to/fastq \
-00-data/manifest_pe.csv 00-data/manifest_se.csv
-```
-
-***match_manifest_to_metadata.py*** – Given a metadata file and a FASTQ manifest file, generate two new manifest files (paired-end and single-end) corresponding to the samples in the metadata file. This can be useful if you demultiplexed from "Earth Microbiome Project (EMP) protocol" format for paired-end reads and unzipped the output to get the manifest file.
-
-```
-scripts/match_manifest_to_metadata.py 00-data/metadata.tsv /path/to/demux/data/MANIFEST \
-00-data/manifest_pe.csv 00-data/manifest_se.csv
 ```
 
 ## Metadata file
@@ -435,7 +467,7 @@ The following are some suggested columns to include in your metadata for each pr
 
 The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help formatting your metadata see [Metadata in QIIME 2](https://docs.qiime2.org/2020.8/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/).
 
-**Symlinks to metadata and FASTQ manifest files**
+##### Symlinks to metadata and FASTQ manifest files
 
 It's a good idea to keep current versions of your metadata file (and perhaps your FASTQ manifest files) in a dedicated metadata directory in your project directory. Then make a symbolic link to these files in the `00-data` directory.  Use the code below to remove the test files and create links to your own metadata and FASTQ manifest files (the files in `/path/to/metadata` can be named however you like):
 
@@ -506,15 +538,5 @@ scripts/fastaLengths.pl 02-output-dada2-pe/00-table-repseqs/repseqs.fasta \
 
 ```
 Rscript --vanilla scripts/run_odseq.R 02-output-dada2-pe/01-alignment-tree-taxonomy/aligned_dna_sequences.fasta affine 1000 0.025 02-output-dada2-pe/01-alignment-tree-taxonomy/aligned_dna_sequences_outliers.csv
-```
-
-#### Advanced
-
-This script is mainly used by developers who make edits to the Snakefile.
-
-***snakefile_mac_to_linux.sh*** – From the main directory, run this script after making changes to `Snakefile_mac` to change Mac-specific commands to Linux-specific commands in `Snakefile_linux`. Warning: Editing the Snakefile could have unintended consequences.
-
-```
-scripts/snakefile_mac_to_linux.sh
 ```
 

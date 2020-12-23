@@ -1,6 +1,6 @@
 ## Directory structure after a completed run
 
-A full list of outputs and associated inputs and rules for a DADA2 paired-end run in unfiltered mode. Outputs are identical for the filtered mode except the subdirectories are named "filtered" instead of "unfiltered".
+A full list of outputs and associated inputs and rules for a DADA2 paired-end run in unfiltered mode, i.e., after running the command `snakemake dada2_pe_report_unfiltered`. Outputs are identical for the filtered mode except the subdirectories are named "filtered" instead of "unfiltered".
 
 ### 00-data
 
@@ -48,6 +48,7 @@ table_summary_samples.txt
 taxa_barplot.qzv
 taxonomy.qza
 taxonomy.qzv
+taxonomy.tsv
 ```
 
 ### 02-output-dada2-pe-unfiltered/02-alignment-tree
@@ -57,6 +58,8 @@ aligned_repseqs.fasta
 aligned_repseqs.qza
 aligned_repseqs_gaps.txt
 aligned_repseqs_outliers.tsv
+outliers.qza
+outliers.tsv
 repseqs_properties.pdf
 repseqs_properties.tsv
 repseqs_to_filter_outliers.tsv
