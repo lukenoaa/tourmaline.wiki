@@ -209,7 +209,7 @@ AF352532.1.1501	D_0__Bacteria;D_1__Patescibacteria;D_2__Parcubacteria;D_3__GW201
 KM650414.1.1439	D_0__Bacteria;D_1__Firmicutes;D_2__Clostridia;D_3__Clostridiales
 ```
 
-The reference sequence (.fasta) and taxonomy (.tsv) files, and their derived QIIME 2 archives (.qza), can be used for multiple studies and need only exist in one place on your computer. Therefore, it is best to store these files in a special directory for databases, then create symbolic links in the respective project subdirectories. For example, you could put your QIIME 2 databases in `~/databases/qiime2`.
+The reference sequence (.fasta) and taxonomy (.tsv) files, and their derived QIIME 2 archives (.qza), can be used for multiple studies and need only exist in one place on your computer. Therefore, it is best to store these files in a special directory for databases—for example, in a directory named `~/databases/qiime2`—then create symbolic links to them in the respective project subdirectories (you'll see how to do this below).
 
 When you run Snakemake, if you get an error like, "Missing input files for rule import_ref_seqs: 00-data/refseqs.fna", you can fix this either by placing the reference sequence (.fasta) and taxonomy (.tsv) files in `00-data` or by placing their derived QIIME 2 archives (.qza) in `01-imported`. You will do the latter below.
 
@@ -271,7 +271,7 @@ ln -s ~/databases/qiime2/16s/16s_reftax.tsv reftax.tsv
 
 ##### Option 2 (import reference database on your own or use pre-imported database)
 
-Import your reference database files to qza files yourself before running Tourmaline, or use the qza files from a previous run or the internet (e.g., the Silva qza files mentioned above.
+Import your reference database files to .qza files yourself before running Tourmaline, or use the .qza files from a previous run or the internet (e.g., the Silva .qza files mentioned above).
 
 To import your own reference database files, use these commands:
 
@@ -288,7 +288,7 @@ qiime tools import \
 --output-path 01-imported/reftax.qza
 ```
 
-If you already have the qza files, you can put them files in your databases directory (somewhere on your computer) and create symbolic links to them in `01-imported`. Tourmaline will see these files and skip the step that creates them (you can change the filenames `refseqs.qza` and `reftax.qza` in `config.yaml`, but we don't recommend it):
+If you already have the .qza files, you can put them files in your databases directory (somewhere on your computer) and create symbolic links to them in `01-imported`. Tourmaline will see these files and skip the step that creates them (you can change the filenames `refseqs.qza` and `reftax.qza` in `config.yaml`, but we don't recommend it):
 
 ```
 cd /path/to/tourmaline-myproject/01-imported
@@ -309,11 +309,11 @@ For Snakemake to work with these symbolic links, you may have to run `snakemake 
 
 *List fastq.gz files in a QIIME 2 FASTQ manifest tsv file(s), or use your pre-imported FASTQ QIIME 2 archive file(s).* 
 
-Tourmaline requires that your amplicon sequence data is already demultiplexed. You can either keep your data as per-sample fastq.gz files with a FASTQ manifest file and let Tourmaline create the FASTQ archive (.qza) file(s), or you can use pre-imported qza file(s). 
+Tourmaline requires that your amplicon sequence data is already demultiplexed. There are two options to provide your sequence data:
 
-**Option 1:** FASTQ manifest and individual fastq.gz files. The FASTQ manifest files—by default named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files. Hint: Gzipped files like fastq.gz files can be viewed using `zcat` (or `gzcat` on Mac) and `zless`.
+Option 1 is to keep your data as per-sample fastq.gz files with a FASTQ manifest file and let Tourmaline create the FASTQ archive (.qza) file(s). The FASTQ manifest files—by default named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files. Hint: Gzipped files like fastq.gz files can be viewed using `zcat` (or `gzcat` on Mac) and `zless`.
 
-**Option 2:** Sequence data already imported as a QIIME 2 archive (.qza).
+Option 2 is to use a pre-imported .qza file (QIIME 2 archive), which already contains your demultiplexed sequences and a manifest file.
 
 #### Test data
 
@@ -364,11 +364,11 @@ scripts/match_manifest_to_metadata.py 00-data/metadata.tsv /path/to/demux/data/M
 00-data/manifest_pe.csv 00-data/manifest_se.csv
 ```
 
-##### Option 2 (pre-imported sequences as qza file)
+##### Option 2 (pre-imported sequences as .qza file)
 
-Put the qza files in `01-imported`. It is recommended that you name them (or use symbolic links to name them) `fastq_pe.qza` (paired-end data) and `fastq_se.qza` (single-end data), but you can change these filenames in `config.yaml`.
+Put the .qza files in `01-imported`. It is recommended that you name them (or use symbolic links to name them) `fastq_pe.qza` (paired-end data) and `fastq_se.qza` (single-end data), but you can change these filenames in `config.yaml`.
 
-If your qza file is in the correct format, the output of the command `qiime tools peek FILE` should be:
+If your .qza file is in the correct format, the output of the command `qiime tools peek FILE` should be:
 
 Paired-end data:
 
