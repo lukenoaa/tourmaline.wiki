@@ -181,19 +181,19 @@ Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, rar
 
 |Parameter | Recommendation|
 |-----|-----|
-|`dada2pe_trunc_len_f` `dada2pe_trunc_len_r` `dada2se_trunc_len` | Choose value that maximizes length but removes low quality ends. See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
-| `dada2pe_trim_left_f` `dada2pe_trim_left_f` `dada2se_trim_left` | Can be left at 0 if primers have been removed already. See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
-| `deblur_trim_length` | Choose value that maximizes length but removes low quality ends. See docs for [deblur denoise-other](https://docs.qiime2.org/2021.2/plugins/available/deblur/denoise-other/). |
+|`dada2pe_trunc_len_f` `dada2pe_trunc_len_r` `dada2se_trunc_len` | Truncate bases (integer) from the 3' (right) ends of reads. Choose values that maximize length but remove low-quality ends. Note that DADA2 paired-end mode requires a minimum overlap of 12 bp to merge Read 1 and Read 2. See the section below "Sequence quality control and choice of truncation length" for instructions on using the included script *fastqc_per_base_sequence_quality_dropoff.py*; also see docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
+| `dada2pe_trim_left_f` `dada2pe_trim_left_f` `dada2se_trim_left` | Trim bases (integer) from the 5' (left) ends of reads. Depending on your amplicon sequencing method, and if trimming was not done prior to running Tourmaline, you may have primer sequences, indexes, and/or adapters on the 5' ends of your reads. If so, set this parameter to remove those bases. If not, set this parameter to zero. Note that 5' trimming (this parameter) is done *after* 3' truncation (above parameter). See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
+| `deblur_trim_length` | Truncate bases (integer) from the 3' (right) ends of reads. Choose values that maximize length but remove low-quality ends. See the section below "Sequence quality control and choice of truncation length" for instructions on using the included script *fastqc_per_base_sequence_quality_dropoff.py*; also see docs for [deblur denoise-other](https://docs.qiime2.org/2021.2/plugins/available/deblur/denoise-other/). |
 | `dada2pe_pooling_method` `dada2se_pooling_method` | Choose `pseudo` for pseudo-pooling or `independent` for no pooling. See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
 | `dada2pe_chimera_method` `dada2se_chimera_method` | Choose `pooled` if pseudo-pooling otherwise `consensus` or `none`. See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
 | `classify_method` | Choose `naive-bayes` for best accuracy or `consensus-blast` for faster results. See docs for [feature-classifier](https://docs.qiime2.org/2021.2/plugins/available/feature-classifier/). |
-| `exclude_terms` | Specify terms to find in taxonomy to filter out (case-insensitive). See docs for [taxa filter-seqs](https://docs.qiime2.org/2021.2/plugins/available/taxa/filter-seqs/). |
+| `exclude_terms` | Specify terms (comma-separated, no spaces) to find in taxonomy to filter out (case-insensitive). See docs for [taxa filter-seqs](https://docs.qiime2.org/2021.2/plugins/available/taxa/filter-seqs/). |
 | `odseq_distance_metric` | Choose metric from: `linear`, `affine`. See docs for [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html). |
-| `odseq_bootstrap_replicates` | Number of bootstrap replicates for odseq. See docs for [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html). |
-| `odseq_threshold` | Threshold for bootstrap probability distribution. See docs for [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html). |
-| `core_sampling_depth` | Increase to desired rarefaction depth. See docs for [diversity core-metrics-phylogenetic](https://docs.qiime2.org/2021.2/plugins/available/diversity/core-metrics-phylogenetic/). |
-| `alpha_max_depth` | Increase to desired rarefaction depth. See docs for [diversity alpha-rarefaction](https://docs.qiime2.org/2021.2/plugins/available/diversity/alpha-rarefaction/). |
-| `beta_group_column` | Choose a column in your metadata to test beta-diversity group significance. See docs for [diversity beta-group-significance](https://docs.qiime2.org/2021.2/plugins/available/diversity/beta-group-significance/). |
+| `odseq_bootstrap_replicates` | Number (integer) of bootstrap replicates for odseq. See docs for [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html). |
+| `odseq_threshold` | Threshold (float) for bootstrap probability distribution. See docs for [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html). |
+| `core_sampling_depth` | Rarefaction depth (integer) for core diversity metrics. See docs for [diversity core-metrics-phylogenetic](https://docs.qiime2.org/2021.2/plugins/available/diversity/core-metrics-phylogenetic/). |
+| `alpha_max_depth` | Rarefaction depth (integer) for alpha rarefaction. See docs for [diversity alpha-rarefaction](https://docs.qiime2.org/2021.2/plugins/available/diversity/alpha-rarefaction/). |
+| `beta_group_column` | Choose a column (text) in your metadata to test beta-diversity group significance. See docs for [diversity beta-group-significance](https://docs.qiime2.org/2021.2/plugins/available/diversity/beta-group-significance/). |
 | `report_theme` | Choose theme from: `github`, `gothic`, `newsprint`, `night`, `pixyll`, `whitey`. See [Typora theme gallery](https://theme.typora.io/). |
 
 See the section below "Helper script: Choose sequence truncation lengths" for helping choosing appropriate truncation (DADA2) and trim (Deblur) lengths for your configuration file.
@@ -440,7 +440,7 @@ multiqc --export .
 
 ##### Choose sequence truncation lengths
 
-Finally, run ***fastqc_per_base_sequence_quality_dropoff.py***, which will determine the position where median per-base sequence quality drops below some fraction (default: 0.90, here: 0.85) of its maximum value:
+Finally, run ***fastqc_per_base_sequence_quality_dropoff.py***, which will determine the position where median per-base sequence quality drops below some fraction (default: 0.90, here: 0.85) of its maximum value. The output of this script can be used as your parameter setting for DADA2 truncation or Deblur trim values (use output from Read 1 for `dada2pe_trunc_len_f`, `dada2se_trunc_len`, and `deblur_trim_length`; use output from Read 2 for `dada2pe_trunc_len_r`):
 
 ```
 cd /path/to/tourmaline
@@ -448,6 +448,8 @@ scripts/fastqc_per_base_sequence_quality_dropoff.py \
 --input /path/to/fastq/fastqc-R1/multiqc_data/mqc_fastqc_per_base_sequence_quality_plot_1.txt \
 --cutoff 0.85
 ```
+
+Note that DADA2 paired-end mode requires a minimum overlap of 12 bp to merge Read 1 and Read 2.
 
 ## Metadata file
 
