@@ -181,19 +181,19 @@ Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, rar
 
 |Parameter | Recommendation|
 |-----|-----|
-|`dada2pe_trunc_len_f` `dada2pe_trunc_len_r` `dada2se_trunc_len` | Change to maximize length but remove low quality ends. See docs for [denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
-| `dada2pe_trim_left_f` `dada2pe_trim_left_f` `dada2se_trim_left` | xxx. See docs for [denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
-| `deblur_trim_length` | Change to maximize length but remove low quality ends. See docs for [denoise-other](https://docs.qiime2.org/2021.2/plugins/available/deblur/denoise-other/). |
-| `dada2pe_pooling_method` `dada2se_pooling_method` | Choose `pseudo` for pseudo-pooling or `independent` for no pooling. See docs for [denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
-| `dada2pe_chimera_method` `dada2se_chimera_method` | Choose `pooled` if pseudo-pooling otherwise `consensus` or `none`. See docs for [denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
-| `classify_method` | Choose `naive-bayes` for best accuracy or `consensus-blast` for faster results |
-| `exclude_terms` | Specify terms to find in taxonomy to filter out (case-insensitive) |
-| `odseq_distance_metric` | Choose metric from: `linear`, `affine` (see odseq documentation) |
-| `odseq_bootstrap_replicates` | Number of bootstrap replicates for odseq |
-| `odseq_threshold` | Threshold for bootstrap probability distribution |
-| `core_sampling_depth` | Increase to desired rarefaction depth |
-| `alpha_max_depth` | Increase to desired rarefaction depth |
-| `beta_group_column` | Choose a column in your metadata to test beta-diversity group significance. |
+|`dada2pe_trunc_len_f` `dada2pe_trunc_len_r` `dada2se_trunc_len` | Choose value that maximizes length but removes low quality ends. See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
+| `dada2pe_trim_left_f` `dada2pe_trim_left_f` `dada2se_trim_left` | Can be left at 0 if primers have been removed already. See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
+| `deblur_trim_length` | Choose value that maximizes length but removes low quality ends. See docs for [deblur denoise-other](https://docs.qiime2.org/2021.2/plugins/available/deblur/denoise-other/). |
+| `dada2pe_pooling_method` `dada2se_pooling_method` | Choose `pseudo` for pseudo-pooling or `independent` for no pooling. See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
+| `dada2pe_chimera_method` `dada2se_chimera_method` | Choose `pooled` if pseudo-pooling otherwise `consensus` or `none`. See docs for [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/) and [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/). |
+| `classify_method` | Choose `naive-bayes` for best accuracy or `consensus-blast` for faster results. See docs for [feature-classifier](https://docs.qiime2.org/2021.2/plugins/available/feature-classifier/). |
+| `exclude_terms` | Specify terms to find in taxonomy to filter out (case-insensitive). See docs for [taxa filter-seqs](https://docs.qiime2.org/2021.2/plugins/available/taxa/filter-seqs/). |
+| `odseq_distance_metric` | Choose metric from: `linear`, `affine`. See docs for [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html). |
+| `odseq_bootstrap_replicates` | Number of bootstrap replicates for odseq. See docs for [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html). |
+| `odseq_threshold` | Threshold for bootstrap probability distribution. See docs for [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html). |
+| `core_sampling_depth` | Increase to desired rarefaction depth. See docs for [diversity core-metrics-phylogenetic](https://docs.qiime2.org/2021.2/plugins/available/diversity/core-metrics-phylogenetic/). |
+| `alpha_max_depth` | Increase to desired rarefaction depth. See docs for [diversity alpha-rarefaction](https://docs.qiime2.org/2021.2/plugins/available/diversity/alpha-rarefaction/). |
+| `beta_group_column` | Choose a column in your metadata to test beta-diversity group significance. See docs for [diversity beta-group-significance](https://docs.qiime2.org/2021.2/plugins/available/diversity/beta-group-significance/). |
 | `report_theme` | Choose theme from: `github`, `gothic`, `newsprint`, `night`, `pixyll`, `whitey`. See [Typora theme gallery](https://theme.typora.io/). |
 
 See the section below "Helper script: Choose sequence truncation lengths" for helping choosing appropriate truncation (DADA2) and trim (Deblur) lengths for your configuration file.
