@@ -187,6 +187,8 @@ See the section below "Helper script: Choose sequence truncation lengths" for he
 
 Enter `qiime dada2 denoise-paired --help` from the command line for more guidance on sequence truncation, sample pooling and chimera removal methods, and other DADA2 parameters. Enter `qiime deblur denoise-other --help` for more guidance on Deblur parameters.
 
+If you wish to change the multiple sequence alignment program from MUSCLE (default) to Clustal Omega or MAFFT, edit the `Snakefile` by uncommenting and commenting lines, as described in the file.
+
 ## Reference database
 
 *Format reference sequences and taxonomy for QIIME 2, if not done already.*

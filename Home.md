@@ -27,7 +27,7 @@ If you have used QIIME 2 before, you might be wondering which QIIME 2 commands T
 * Feature classification (taxonomic assignment) with options of consensus BLAST and naive Bayes
 * Feature filtering by taxonomy and by feature ID
 * Interactive taxonomy barplot (.qzv)
-* De novo multiple sequence alignment with MAFFT (with masking) and tree building with Fasttree
+* De novo multiple sequence alignment with MUSCLE, Clustal Omega, or MAFFT (with masking) and tree building with FastTree
 * Tree visualization using Empress (.qzv)
 * Alpha diversity, alpha rarefaction, and alpha group significance with four metrics: Faith's phylogenetic diversity, observed features, Shannon diversity, and Pielou's evenness (.qzv)
 * Beta diversity distances, principal coordinates, Emperor plots, and beta group significance (one metadata column) with four metrics: unweighted UniFrac, weighted UniFrac, Jaccard distance, and Bray-Curtis distance (.qzv)
@@ -55,14 +55,22 @@ Before you download the Tourmaline commands and directory structure from GitHub,
 
 To run Tourmaline natively on a Mac or Linux system, start with a Conda installation of QIIME 2 and add the other dependencies:
 
-```
-wget https://data.qiime2.org/distro/core/qiime2-2020.8-py36-osx-conda.yml
-conda env create -n qiime2-2020.8 --file qiime2-2020.8-py36-osx-conda.yml
-conda activate qiime2-2020.8
-conda install -c bioconda snakemake biopython tabulate pandoc tabview
-conda install -c bioconda bioconductor-msa bioconductor-odseq
+```bash
+wget https://data.qiime2.org/distro/core/qiime2-2021.2-py36-osx-conda.yml
+conda env create -n qiime2-2021.2 --file qiime2-2021.2-py36-osx-conda.yml
+conda activate qiime2-2021.2
+conda install -c bioconda snakemake biopython muscle clustalo tabulate pandoc tabview
 pip install git+https://github.com/biocore/empress.git
 qiime dev refresh-cache
+```
+
+Finally, open R by entering `R` and install the R dependencies (if prompted, enter "a" to update all packages):
+
+```R
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("msa")
+BiocManager::install("odseq")
 ```
 
 #### Option 2: Docker container
