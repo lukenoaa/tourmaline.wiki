@@ -54,14 +54,18 @@ Check all the files. If everything looks good, you can breeze through the rest o
 
 The configuration file—named `config.yaml` and residing in the top-level directory—contains all of the parameters that are editable for a Tourmaline run. Always make sure the parameters are appropriate for your dataset. (Note: If you are comfortable editing Python code, it is possible to change more parameters by editing `Snakefile_mac` or `Snakefile_linux`, depending on your operating system.)
 
-#### Test data
+#### Test data: review the config file
 
 The configuration file `config.yaml` comes ready to run with the test data. Note: Because the sequencing depth of the test dataset is very low (1000 sequences per sample) and the sequences are long (2x300 bp; 269 and 268 bp after trimming primers) relative to the sequenced amplicon length (~316 bp), several of the parameters in the config file may not be appropriate for a normal run of Tourmaline.
 
 Below are the full contents of `config.yaml` with the default settings:
 
 ```
-# metadata
+# config.yaml - configuration file for the Tourmaline Snakemake workflow
+# - the user MUST edit these parameters before running with their own data
+# - see https://github.com/aomlomics/tourmaline/wiki for detailed instructions
+
+# metadata file
 metadata: 00-data/metadata.tsv
 
 # fastq data
@@ -81,6 +85,7 @@ refseqs_qza: 01-imported/refseqs.qza
 reftax_qza: 01-imported/reftax.qza
 
 # dada2 paired-end
+# - denoising parameters for command "qiime dada2 denoise-paired"
 dada2pe_trunc_len_f: 240
 dada2pe_trunc_len_r: 190
 dada2pe_trim_left_f: 0
@@ -95,6 +100,7 @@ dada2pe_n_reads_learn: 1000000
 dada2pe_hashed_feature_ids: --p-hashed-feature-ids
 
 # dada2 single-end
+# - denoising parameters for command "qiime dada2 denoise-single"
 dada2se_trunc_len: 240
 dada2se_trim_left: 0
 dada2se_max_ee: 2
@@ -105,7 +111,8 @@ dada2se_min_fold_parent_over_abundance: 1
 dada2se_n_reads_learn: 1000000
 dada2se_hashed_feature_ids: --p-hashed-feature-ids
 
-# deblur single-end
+# deblur parameters
+# - denoising parameters for command "qiime deblur denoise-other"
 deblur_trim_length: 240
 deblur_sample_stats: --p-sample-stats
 deblur_mean_error: 0.005
@@ -116,6 +123,8 @@ deblur_min_size: 2
 deblur_hashed_feature_ids: --p-hashed-feature-ids
 
 # threads
+# - max number of threads for individual steps
+# - threads used will be lower of this and snakemake parameter --cores
 dada2pe_threads: 8
 dada2se_threads: 8
 deblur_threads: 8
@@ -124,7 +133,8 @@ alignment_mafft_threads: 8
 phylogeny_fasttree_threads: 8
 diversity_core_metrics_phylogenetic_threads: 8
 
-# taxonomic classification method (choose from: consensus-blast, naive-bayes)
+# taxonomic classification method
+# - choose from: consensus-blast, naive-bayes
 classify_method: consensus-blast
 
 # filter table and representative sequences by taxonomy
@@ -135,13 +145,13 @@ exclude_terms: mitochondria,chloroplast,eukaryota
 
 # filter representative sequences by featureid (paths hard-coded, not specified in config.yaml)
 # - feature metadata tsv file has a header line with two columns: 1. "featureid", 2. anything
-# - easiest method to create feature metadata file for filtering repseqs:
-# - 1. go to 02-output-{method}-{filter}/02-alignment-tree
-# - 2. merge or copy repseqs_to_filter_outliers.tsv and/or repseqs_to_filter_unassigned.tsv
-# - 3. rename to the file name below correspoinding to your method:
-# 00-data/repseqs_to_filter_dada2-pe.tsv
-# 00-data/repseqs_to_filter_dada2-se.tsv
-# 00-data/repseqs_to_filter_deblur-se.tsv
+# - to create a feature metadata file for filtering repseqs:
+#     1. go to 02-output-{method}-{filter}/02-alignment-tree
+#     2. merge or copy repseqs_to_filter_outliers.tsv and/or repseqs_to_filter_unassigned.tsv
+#     3. rename to the file name below correspoinding to your method:
+#          00-data/repseqs_to_filter_dada2-pe.tsv
+#          00-data/repseqs_to_filter_dada2-se.tsv
+#          00-data/repseqs_to_filter_deblur-se.tsv
 
 # representative sequence outlier detection using odseq
 odseq_distance_metric: linear # choose from: linear, affine
@@ -152,40 +162,39 @@ odseq_threshold: 0.025 # probability to be at right of the bootstrap scores dist
 core_sampling_depth: 500
 alpha_max_depth: 500
 
-# beta group significance (choose a column from metadata to test)
+# beta group significance
+# - column: metadata column to test beta group significance
+# - method: choose from: permanova, anosim, permdisp
+# - pairwise: choose from: --p-no-pairwise, --p-pairwise (can be very slow)
 beta_group_column: region
+beta_group_method: permanova
+beta_group_pairwise: --p-pairwise
 
-# report theme (choose from: github, gothic, newsprint, night, pixyll, whitey)
+# report theme for html version
+# - choose from: github, gothic, newsprint, night, pixyll, whitey
 report_theme: github
 ```
 
-#### Your data
+#### Your data: edit parameters customized to your data and analysis
 
-Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, rarefaction depth, taxonomic classification methods, and others parameters. We recommend that you don't change the input filenames in the sections "fastq manifests and metadata" and "reference database", but you should consider changing the following parameters:
+Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, rarefaction depth, taxonomic classification methods, and others parameters. We recommend that you don't change the input filenames in the sections "fastq data" and "reference database" (use symbolic links to those filenames instead), but you should consider changing the following parameters:
 
-```
-dada2pe_trunc_len_f        -> change to maximize length but remove low quality ends
-dada2pe_trunc_len_r        -> change to maximize length but remove low quality ends
-dada2se_trunc_len          -> change to maximize length but remove low quality ends
-deblur_trim_length         -> change to maximize length but remove low quality ends
-dada2pe_pooling_method     -> choose pseudo for pseudo-pooling or independent for no pooling
-dada2se_pooling_method     -> choose pseudo for pseudo-pooling or independent for no pooling
-dada2pe_chimera_method     -> choose pooled if pseudo-pooling otherwise consensus or none
-dada2se_chimera_method     -> choose pooled if pseudo-pooling otherwise consensus or none
-classify_method            -> choose naive-bayes for best accuracy or consensus-blast for faster results
-exclude_terms              -> specify terms to find in taxonomy to filter out (case-insensitive)
-odseq_distance_metric      -> choose metric from: linear, affine (see odseq documentation)
-odseq_bootstrap_replicates -> number of bootstrap replicates for odseq
-odseq_threshold            -> threshold for bootstrap probability distribution
-core_sampling_depth        -> increase to desired rarefaction depth
-alpha_max_depth            -> increase to desired rarefaction depth
-beta_group_column          -> choose a column in your metadata to test beta-diversity group significance
-report_theme               -> choose theme from: github, gothic, newsprint, night, pixyll, whitey
-```
-
-See the section below "Helper script: Choose sequence truncation lengths" for helping choosing appropriate truncation (DADA2) and trim (Deblur) lengths for your configuration file.
-
-Enter `qiime dada2 denoise-paired --help` from the command line for more guidance on sequence truncation, sample pooling and chimera removal methods, and other DADA2 parameters. Enter `qiime deblur denoise-other --help` for more guidance on Deblur parameters.
+| Parameter | Description | Recommendation | Help |
+|-----|-----|-----|-----|
+|`dada2pe_trunc_len_f` `dada2pe_trunc_len_r` `dada2se_trunc_len` | Truncate bases (integer) from the 3' (right) ends of reads in DADA2. | Choose values that maximize length but remove low-quality ends. Note that DADA2 paired-end mode requires a minimum overlap of 12 bp to merge Read 1 and Read 2. See the section below "Sequence quality control and choice of truncation length" for instructions on using the included script *fastqc_per_base_sequence_quality_dropoff.py*. | [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/); [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/) |
+| `dada2pe_trim_left_f` `dada2pe_trim_left_f` `dada2se_trim_left` | Trim bases (integer) from the 5' (left) ends of reads in DADA2. | Depending on your amplicon sequencing method, and if trimming was not done prior to running Tourmaline, you may have primer sequences, indexes, and/or adapters on the 5' ends of your reads. If so, set this parameter to remove those bases. If not, set this parameter to zero. Note that 5' trimming (this parameter) is done *after* 3' truncation (above parameter). | [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/); [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/) |
+| `deblur_trim_length` | Truncate bases (integer) from the 3' (right) ends of reads in Deblur. | Choose values that maximize length but remove low-quality ends. See the section below "Sequence quality control and choice of truncation length" for instructions on using the included script *fastqc_per_base_sequence_quality_dropoff.py*. | [deblur denoise-other](https://docs.qiime2.org/2021.2/plugins/available/deblur/denoise-other/) |
+| `dada2pe_pooling_method` `dada2se_pooling_method` | DADA2 pooling method. | Choose `pseudo` for pseudo-pooling or `independent` for no pooling. | [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/); [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/) |
+| `dada2pe_chimera_method` `dada2se_chimera_method` | DADA2 chimera method. | Choose `pooled` if pseudo-pooling otherwise `consensus` or `none`. | [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/); [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/) |
+| `classify_method` | Taxonomic classification method. | Choose `naive-bayes` for best accuracy or `consensus-blast` for faster results. | [feature-classifier](https://docs.qiime2.org/2021.2/plugins/available/feature-classifier/) |
+| `exclude_terms` | Filter terms (taxa) from taxonomy. | Specify terms (comma-separated, no spaces) to find in taxonomy and filter out (case-insensitive). | [taxa filter-seqs](https://docs.qiime2.org/2021.2/plugins/available/taxa/filter-seqs/) |
+| `odseq_distance_metric` | Distance metric for odseq. | Choose metric from: `linear`, `affine`. | [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html) |
+| `odseq_bootstrap_replicates` | Number (integer) of bootstrap replicates for odseq. | Choose more replicates for more robust detection of outliers, fewer replicates for faster processing. | [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html) |
+| `odseq_threshold` | Threshold (float) for bootstrap probability distribution for odseq. | Probability to be at the right of the bootstrap scores distribution when computing outliers. Tune this parameter depending on the diversity and occurrence of outliers in the MSA. | [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html) |
+| `core_sampling_depth` | Rarefaction depth (integer) for core diversity metrics. | Choose a value that balances sequencing depth (more is better) with number of samples retained (more is better). | [diversity core-metrics-phylogenetic](https://docs.qiime2.org/2021.2/plugins/available/diversity/core-metrics-phylogenetic/) |
+| `alpha_max_depth` | Rarefaction depth (integer) for alpha rarefaction. | Choose a value that balances sequencing depth (more is better) with number of samples retained (more is better). | [diversity alpha-rarefaction](https://docs.qiime2.org/2021.2/plugins/available/diversity/alpha-rarefaction/) |
+| `beta_group_column` | Column (text) in your metadata to test beta-diversity group significance. | Choose a category that may differentiate your samples. This analysis can be rerun with different columns by renaming the output file and changing the value in *config.yaml* before running again. | [diversity beta-group-significance](https://docs.qiime2.org/2021.2/plugins/available/diversity/beta-group-significance/) |
+| `report_theme` | HTML report theme. | Choose from: `github`, `gothic`, `newsprint`, `night`, `pixyll`, `whitey`. | [Typora theme gallery](https://theme.typora.io/) |
 
 If you wish to change the multiple sequence alignment program from MUSCLE (default) to Clustal Omega or MAFFT, edit the `Snakefile` by uncommenting and commenting lines, as described in the file.
 
@@ -215,14 +224,14 @@ The reference sequence (.fasta) and taxonomy (.tsv) files, and their derived QII
 
 When you run Snakemake, if you get an error like, "Missing input files for rule import_ref_seqs: 00-data/refseqs.fna", you can fix this either by placing the reference sequence (.fasta) and taxonomy (.tsv) files in `00-data` or by placing their derived QIIME 2 archives (.qza) in `01-imported`. You will do the latter below.
 
-#### Test data
+#### Test data: download reference database and create symbolic links
 
-The small test dataset included with Tourmaline is a 16S rRNA amplicon dataset sequenced using the 515F-806R primers, so we will download a 16S+18S reference database trimmed to this region (Silva 138 SSURef NR99 515F/806R region sequences and taxonomy). Please note the citations and license for this dataset [here](https://docs.qiime2.org/2020.8/data-resources/#silva-16s-18s-rrna).
+The small test dataset included with Tourmaline is a 16S rRNA amplicon dataset sequenced using the 515F-806R primers, so we will download a 16S+18S reference database trimmed to this region (Silva 138 SSURef NR99 515F/806R region sequences and taxonomy). Please note the citations and license for this dataset [here](https://docs.qiime2.org/2021.2/data-resources/#silva-16s-18s-rrna).
 
 ```
 cd ~/databases/qiime2
-wget https://data.qiime2.org/2020.8/common/silva-138-99-seqs-515-806.qza
-wget https://data.qiime2.org/2020.8/common/silva-138-99-tax-515-806.qza
+wget https://data.qiime2.org/2021.2/common/silva-138-99-seqs-515-806.qza
+wget https://data.qiime2.org/2021.2/common/silva-138-99-tax-515-806.qza
 ```
 
 Now navigate to the directory `01-imported` inside your new Tourmaline directory:
@@ -238,7 +247,7 @@ ln -s ~/databases/qiime2/silva-138-99-seqs-515-806.qza refseqs.qza
 ln -s ~/databases/qiime2/silva-138-99-tax-515-806.qza reftax.qza
 ```
 
-#### Your data
+#### Your data: format and import your reference database
 
 There are three options for setting up your QIIME 2 reference database files. In each case, the underlying reference sequence (.fna) and taxonomy (.tsv) text files have to follow the QIIME 2 format.
 
@@ -313,11 +322,11 @@ For Snakemake to work with these symbolic links, you may have to run `snakemake 
 
 Tourmaline requires that your amplicon sequence data is already demultiplexed. There are two options to provide your sequence data:
 
-Option 1 is to keep your data as per-sample fastq.gz files with a FASTQ manifest file and let Tourmaline create the FASTQ archive (.qza) file(s). The FASTQ manifest files—by default named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files. Hint: Gzipped files like fastq.gz files can be viewed using `zcat` (or `gzcat` on Mac) and `zless`.
+Option 1 is to keep your data as per-sample fastq.gz files with a FASTQ manifest file and let Tourmaline create the FASTQ archive (.qza) file(s). The FASTQ manifest files—by default named `manifest_se.csv` and `manifest_pe.csv` and found in `00-data`—tell QIIME 2 where to find your FASTQ files and what samples they correspond to. See [QIIME 2 Docs](https://docs.qiime2.org/2021.2/tutorials/importing/#fastq-manifest-formats) for more information on FASTQ manifest files. Hint: Gzipped files like fastq.gz files can be viewed using `zcat` (or `gzcat` on Mac) and `zless`.
 
 Option 2 is to use a pre-imported .qza file (QIIME 2 archive), which already contains your demultiplexed sequences and a manifest file.
 
-#### Test data
+#### Test data: edit the manifest file to match your filepath
 
 We'll use Option 1 (FASTQ manifest and individual fastq.gz files) for the test data. The test sequence data were subsampled to 1000 sequences per sample and are provided in `00-data`. They are already demultiplexed and in ".fastq.gz" format, and the file names match those in the FASTQ manifest files and metadata file. To run the test data, unless you are using the Docker container, you must edit the manifest files to point to the absolute filepaths of the sequences in your local copy of `tourmaline` (which you renamed to `tourmaline-test`). For example, if the filepath of your project is `/Users/me/myproject`, these commands will set up the manifest files appropriately:
 
@@ -330,13 +339,13 @@ cat manifest_pe.csv | grep -v "reverse" > manifest_se.csv
 
 If you are using the Docker container and you cloned `tourmaline` into `/data`, you don't need to modify the manifest files!
 
-#### Your data
+#### Your data: choose manifest+sequences or pre-imported sequence artifact
 
 First, delete the test fastq.gz files that came in directory `00-data`.
 
 ##### Demultiplex (if necessary)
 
-If your sequences are not already demultiplexed, demultiplex them, then gzip the resulting per-sample FASTQ files. See the [QIIME 2 Docs](https://docs.qiime2.org/2020.8/tutorials/importing/) for more information on importing and demultiplexing FASTQ files. If your sequences are in multiplexed EMP format, you can use the commands `qiime tools import` to import them as type `EMPPairedEndSequences`, then `qiime demux emp-paired` to demuliplex them.
+If your sequences are not already demultiplexed, demultiplex them, then gzip the resulting per-sample FASTQ files. See the [QIIME 2 Docs](https://docs.qiime2.org/2021.2/tutorials/importing/) for more information on importing and demultiplexing FASTQ files. If your sequences are in multiplexed EMP format, you can use the commands `qiime tools import` to import them as type `EMPPairedEndSequences`, then `qiime demux emp-paired` to demuliplex them.
 
 ##### Option 1 (FASTQ manifest and individual fastq.gz files)
 
@@ -429,7 +438,7 @@ multiqc --export .
 
 ##### Choose sequence truncation lengths
 
-Finally, run ***fastqc_per_base_sequence_quality_dropoff.py***, which will determine the position where median per-base sequence quality drops below some fraction (default: 0.90, here: 0.85) of its maximum value:
+Finally, run ***fastqc_per_base_sequence_quality_dropoff.py***, which will determine the position where median per-base sequence quality drops below some fraction (default: 0.90, here: 0.85) of its maximum value. The output of this script can be used as your parameter setting for DADA2 truncation or Deblur trim values (use output from Read 1 for `dada2pe_trunc_len_f`, `dada2se_trunc_len`, and `deblur_trim_length`; use output from Read 2 for `dada2pe_trunc_len_r`):
 
 ```
 cd /path/to/tourmaline
@@ -438,17 +447,19 @@ scripts/fastqc_per_base_sequence_quality_dropoff.py \
 --cutoff 0.85
 ```
 
+Note that DADA2 paired-end mode requires a minimum overlap of 12 bp to merge Read 1 and Read 2.
+
 ## Metadata file
 
 *Format metadata file for QIIME 2.*
 
 The metadata file—by default named `metadata.tsv` and found in `00-data`—is a tab-delimited text file (e.g., exported from Excel) with samples as rows and metadata categories as columns. It is also known as the mapping file.
 
-#### Test data
+#### Test data: metadata is ready to go
 
 The metadata file that comes with Tourmaline is ready to go with the test data. It is complete, curated, and its sample names match the sample names in the FASTQ manifest file.
 
-#### Your data
+#### Your data: standardize and curate your metadata with meaningful categories
 
 It's important to have rich and complete sample metadata before you begin your analyses. Your sample metadata should include basic collection information like `collection_timestamp`, `latitude`, and `longitude`, plus categories that describe treatment groups and environmental metadata relevant to your samples.
 
@@ -467,7 +478,7 @@ The following are some suggested columns to include in your metadata for each pr
 * `run_center`
 * `run_date`
 
-The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help formatting your metadata see [Metadata in QIIME 2](https://docs.qiime2.org/2020.8/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/).
+The above columns follow the standards set by [Qiita](https://qiita.ucsd.edu/static/doc/html/gettingstartedguide/index.html). For additional help formatting your metadata see [Metadata in QIIME 2](https://docs.qiime2.org/2021.2/tutorials/metadata/), the [EMP Metadata Guide](http://www.earthmicrobiome.org/protocols-and-standards/metadata-guide/), [QIIMP](https://qiita.ucsd.edu/iframe/?iframe=qiimp), and NMDC's [Introduction to Metadata and Ontologies](https://microbiomedata.org/introduction-to-metadata-and-ontologies/).
 
 ##### Symlinks to metadata and FASTQ manifest files
 
