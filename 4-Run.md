@@ -38,7 +38,14 @@ snakemake dada2_pe_report_unfiltered
 
 ### Filtered mode
 
-After viewing the *unfiltered* results—the taxonomy summary and taxa barplot, the representative sequence summary plot and table, or the list of unassigned and potential outlier representative sequences—the user may wish to filter (remove) certain taxonomic groups or representative sequences. If so, the user should first check `config.yaml` to ensure that taxa desired for exclusion are listed in “exclude_terms” and should choose feature IDs (rows) from `repseqs_to_filter_unassigned.tsv` and `repseqs_to_filter_outliers.tsv` to include in `repseqs_to_filter_dada2-pe.tsv` in `00-data`. The user can then run the *filtered* mode of the workflow.
+After viewing the *unfiltered* results—the taxonomy summary and taxa barplot, the representative sequence summary plot and table, or the list of unassigned and potential outlier representative sequences—the user may wish to filter (remove) certain taxonomic groups or representative sequences. If so, the user should first check the following parameters and/or files:
+
+* choose feature IDs (rows) from `repseqs_to_filter_unassigned.tsv` and `repseqs_to_filter_outliers.tsv` to include in `repseqs_to_filter_dada2-pe.tsv` in `00-data`;
+*  `exclude_terms` in `config.yaml` – add taxa to exclude from representative sequences, if desired;
+*  `repseq_min_length` and `repseq_max_length` in `config.yaml` – set minimum and/or maximum lengths for filtering representative sequences, if desired;
+*  `repseq_min_abundance` and `repseq_min_prevalence` in `config.yaml` – set minimum abundance and/or prevalence values for filtering representative sequences, if desired. 
+
+The user can then run the *filtered* mode of the workflow.
 
 ```
 snakemake dada2_pe_denoise

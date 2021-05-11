@@ -15,7 +15,7 @@ Tourmaline has several features that enhance usability and interoperability:
   - **Directory structure** is the same for every Tourmaline run, so you always know where your outputs are.
   - **On-demand commands** mean that only the commands required for output files not yet generated are run, saving time and computation when re-running part of a workflow.
 * **Parameter optimization.** The configuration file and standard directory structure make it simple to test and compare different parameter sets to optimize your workflow. Included code helps choose read truncation parameters and identify outliers in representative sequences (ASVs).
-* **Reports.** Every Tourmaline run produces an HTML report containing a summary of your metadata and outputs, with links to web-viewable QIIME 2 visualization files.
+* **Visualizations and reports.** Every Tourmaline run produces an HTML report containing a summary of your metadata and outputs, with links to web-viewable QIIME 2 visualization files.
 * **Downstream analysis.** Analyze the output of single or multiple Tourmaline runs programmatically, with qiime2R in R or the QIIME 2 Artifact API in Python, using the provided R and Python notebooks or your own code.
 
 ### What QIIME 2 options does Tourmaline support?
@@ -24,8 +24,8 @@ If you have used QIIME 2 before, you might be wondering which QIIME 2 commands T
 
 * FASTQ sequence import using a manifest file, or use your pre-imported FASTQ .qza file
 * Denoising with DADA2 (paired-end and single-end) and Deblur (single-end)
-* Feature classification (taxonomic assignment) with options of consensus BLAST and naive Bayes
-* Feature filtering by taxonomy and by feature ID
+* Feature classification (taxonomic assignment) with options of naive Bayes, consensus BLAST, and consensus VSEARCH
+* Feature filtering by taxonomy, sequence length, feature ID, and abundance/prevalence
 * Interactive taxonomy barplot (.qzv)
 * De novo multiple sequence alignment with MUSCLE, Clustal Omega, or MAFFT (with masking) and tree building with FastTree
 * Tree visualization using Empress (.qzv)
@@ -59,11 +59,7 @@ To run Tourmaline natively on a Mac or Linux system, start with a Conda installa
 wget https://data.qiime2.org/distro/core/qiime2-2021.2-py36-osx-conda.yml
 conda env create -n qiime2-2021.2 --file qiime2-2021.2-py36-osx-conda.yml
 conda activate qiime2-2021.2
-<<<<<<< HEAD
 conda install -c bioconda snakemake biopython muscle clustalo tabulate pandoc tabview
-=======
-conda install -c bioconda snakemake biopython tabulate pandoc tabview
->>>>>>> efaca21a410d260552f0c064023daaf6d7d6417f
 pip install git+https://github.com/biocore/empress.git
 qiime dev refresh-cache
 ```
@@ -83,7 +79,7 @@ To run Tourmaline inside a Docker container:
 
 1. Install Docker Desktop (Mac or Windows) or Docker (Linux) from [Docker.com](https://docs.docker.com/get-docker/).
 2. Increase the memory to 8 GB or more (Preferences -> Resources -> Advanced -> Memory).
-3. Download the Docker image from [DockerHub](https://hub.docker.com/repository/docker/aomlomics/tourmaline) (command below).
+3. Download the [Tourmaline Docker image](https://hub.docker.com/repository/docker/aomlomics/tourmaline) from DockerHub (command below).
 4. Run the Docker image (command below).
 
 ```bash
@@ -91,7 +87,13 @@ docker pull aomlomics/tourmaline
 docker run -v $HOME:/data -it aomlomics/tourmaline
 ```
 
-The `-v` (volume) flag above allows you to mount a local file system volume (in this case your home directory) to read/write from your container. Use mounted volumes to copy metadata and manifest files to your container, create symbolic links from your container to your FASTQ files and reference database, and copy your whole Tourmaline directory out of the container when the run is completed.
+The `-v` (volume) flag above allows you to mount a local file system volume (in this case your home directory) to read/write from your container. Note that symbolic links in a mounted volume will not work.
+
+Use mounted volumes to:
+
+* copy metadata and manifest files to your container;
+* create symbolic links from your container to your FASTQ files and reference database;
+* copy your whole Tourmaline directory out of the container when the run is completed (alternatively, you can clone the Tourmaline directory inside the mounted volume).
 
 See the [Install](https://github.com/lukenoaa/tourmaline/wiki/2-Install#docker-container) page for more details on installing and running Docker.
 

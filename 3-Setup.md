@@ -19,6 +19,8 @@ mv tourmaline tourmaline-test
 
 ## Initialize from an existing Tourmaline directory
 
+*Setup a new Tourmaline run with the parameters from a previous run (optional).*
+
 If you want to re-run Tourmaline on an existing dataset with a new set of parameters (and keep the output from your old parameters), you'll want to clone a fresh copy of the Tourmaline GitHub repository but then initialize it with all the parameters, files, and links you set up before. 
 
 ##### Script to initialize Tourmaline directory
@@ -52,7 +54,7 @@ Check all the files. If everything looks good, you can breeze through the rest o
 
 *Edit the config file to contain the file paths and parameters you want to use.*
 
-The configuration file—named `config.yaml` and residing in the top-level directory—contains all of the parameters that are editable for a Tourmaline run. Always make sure the parameters are appropriate for your dataset. (Note: If you are comfortable editing Python code, it is possible to change more parameters by editing `Snakefile_mac` or `Snakefile_linux`, depending on your operating system.)
+The configuration file—named `config.yaml` and residing in the top-level directory—contains all of the parameters that are editable for a Tourmaline run. Always make sure the parameters are appropriate for your dataset. (Note: If you are comfortable editing Python code, it is possible to change more parameters by editing `Snakefile`.)
 
 #### Test data: review the config file
 
@@ -122,43 +124,68 @@ deblur_min_reads: 10
 deblur_min_size: 2
 deblur_hashed_feature_ids: --p-hashed-feature-ids
 
-# threads
-# - max number of threads for individual steps
-# - threads used will be lower of this and snakemake parameter --cores
-dada2pe_threads: 8
-dada2se_threads: 8
-deblur_threads: 8
-feature_classifier_threads: 8
-alignment_mafft_threads: 8
-phylogeny_fasttree_threads: 8
-diversity_core_metrics_phylogenetic_threads: 8
+# multiple sequence alignment
+# - method: choose from: muscle, clustalo, mafft
+# - muscle_maxiters: maximum number of iterations (integer, default 16)
+# - muscle_diags: choose from: -diags (find diagonals - faster for similar sequences) or leave blank
+alignment_method: muscle
+alignment_muscle_maxiters: 2
+alignment_muscle_diags: -diags
 
-# taxonomic classification method
-# - choose from: consensus-blast, naive-bayes
-classify_method: consensus-blast
+# taxonomic classification
+# - method: choose from: naive-bayes, consensus-blast, consensus-vsearch
+# - parameters: add arbitrary parameters or at least one parameter; see "qiime feature-classifier COMMAND --help"
+classify_method: consensus-vsearch
+classify_parameters: --verbose
 
-# filter table and representative sequences by taxonomy
-# - separate terms with commas
-# - terms are not case-sensitive
-# - use a nonsense word or don't run filtering mode to skip
-exclude_terms: mitochondria,chloroplast,eukaryota
+# filtering - implemented by filtering commands, eg "snakemake dada2_pe_report_filtered", the parameters below are applied to:
+#     1. representative sequences
+#     2. taxonomy
+#     3. feature table
 
-# filter representative sequences by featureid (paths hard-coded, not specified in config.yaml)
-# - feature metadata tsv file has a header line with two columns: 1. "featureid", 2. anything
+# filter by featureid
+# - these feature metadata tsv files have a header line with two columns: 1. "featureid", 2. anything
 # - to create a feature metadata file for filtering repseqs:
 #     1. go to 02-output-{method}-{filter}/02-alignment-tree
-#     2. merge or copy repseqs_to_filter_outliers.tsv and/or repseqs_to_filter_unassigned.tsv
-#     3. rename to the file name below correspoinding to your method:
+#     2. merge (removing duplicates) or copy repseqs_to_filter_outliers.tsv and/or repseqs_to_filter_unassigned.tsv
+#     3. rename to the file name below corresponding to your method:
 #          00-data/repseqs_to_filter_dada2-pe.tsv
 #          00-data/repseqs_to_filter_dada2-se.tsv
 #          00-data/repseqs_to_filter_deblur-se.tsv
+# - these paths are hard-coded (they must match those above), not specified in config.yaml
+# - to skip filtering by feature ID: provide a nonsense feature ID or don't run filtering commands
+
+# filter by taxonomy
+# - separate terms with commas (e.g., mitochondria,chloroplast,eukaryota)
+# - terms are not case-sensitive
+# - to skip filtering by taxonomy: provide a nonsense term or don't run filtering commands
+exclude_terms: xxxxxxxx
+
+# filter by length
+# - increase minimum and/or decrease maximum to impose length limits for filtering
+# - leave defaults (0, 10000) to do no filtering
+# - limits are inclusive, ie, greater than or equal to minimum, less than or equal to maximum
+repseq_min_length: 251
+repseq_max_length: 255
+
+# filter by abundance and prevalence
+# - increase minimum and/or decrease maximum to impose abundance/prevalence limits for filtering
+# - leave defaults (0, 1) to do no filtering
+# - ranges are inclusive, ie, greater than or equal to minimum, less than or equal to maximum
+repseq_min_abundance: 0
+repseq_min_prevalence: 0
 
 # representative sequence outlier detection using odseq
+# - distance_metric: choose from: linear, affine
+# - bootstrap_replicates: number of bootstrap replicates (integer)
+# - threshold: probability to be at right of the bootstrap scores distribution (float)
 odseq_distance_metric: linear # choose from: linear, affine
 odseq_bootstrap_replicates: 100
-odseq_threshold: 0.025 # probability to be at right of the bootstrap scores distribution
+odseq_threshold: 0.025
 
-# subsampling
+# subsampling (rarefaction)
+# - core_sampling_depth: subsampling depth for core diversity analyses
+# - alpha_max_depth: maximum subsampling depth for alpha diversity rarefaction analysis
 core_sampling_depth: 500
 alpha_max_depth: 500
 
@@ -173,11 +200,22 @@ beta_group_pairwise: --p-pairwise
 # report theme for html version
 # - choose from: github, gothic, newsprint, night, pixyll, whitey
 report_theme: github
+
+# threads
+# - max number of threads for individual steps
+# - threads used will be lower of this and snakemake parameter --cores
+dada2pe_threads: 8
+dada2se_threads: 8
+deblur_threads: 8
+alignment_threads: 8
+feature_classifier_threads: 8
+phylogeny_fasttree_threads: 8
+diversity_core_metrics_phylogenetic_threads: 8
 ```
 
 #### Your data: edit parameters customized to your data and analysis
 
-Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, rarefaction depth, taxonomic classification methods, and others parameters. We recommend that you don't change the input filenames in the sections "fastq data" and "reference database" (use symbolic links to those filenames instead), but you should consider changing the following parameters:
+Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, subsampling (rarefaction) depth, multiple sequence alignment method, taxonomic classification method, and others parameters. We recommend that you don't change the input filenames in the sections "fastq data" and "reference database" but rather use symbolic links to those filenames instead. You should consider changing the following parameters:
 
 | Parameter | Description | Recommendation | Help |
 |-----|-----|-----|-----|
@@ -186,8 +224,11 @@ Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, rar
 | `deblur_trim_length` | Truncate bases (integer) from the 3' (right) ends of reads in Deblur. | Choose values that maximize length but remove low-quality ends. See the section below "Sequence quality control and choice of truncation length" for instructions on using the included script *fastqc_per_base_sequence_quality_dropoff.py*. | [deblur denoise-other](https://docs.qiime2.org/2021.2/plugins/available/deblur/denoise-other/) |
 | `dada2pe_pooling_method` `dada2se_pooling_method` | DADA2 pooling method. | Choose `pseudo` for pseudo-pooling or `independent` for no pooling. | [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/); [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/) |
 | `dada2pe_chimera_method` `dada2se_chimera_method` | DADA2 chimera method. | Choose `pooled` if pseudo-pooling otherwise `consensus` or `none`. | [dada2 denoise-paired](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-paired/); [dada2 denoise-single](https://docs.qiime2.org/2021.2/plugins/available/dada2/denoise-single/) |
+| `alignment_method` | Multiple sequence alignment method. | Choose `muscle` or `clustalo` for best accuracy or `mafft` for faster results. | [muscle](https://drive5.com/muscle/); [clustalo](http://www.clustal.org/omega/); [mafft](https://docs.qiime2.org/2021.4/plugins/available/alignment/)|
 | `classify_method` | Taxonomic classification method. | Choose `naive-bayes` for best accuracy or `consensus-blast` for faster results. | [feature-classifier](https://docs.qiime2.org/2021.2/plugins/available/feature-classifier/) |
-| `exclude_terms` | Filter terms (taxa) from taxonomy. | Specify terms (comma-separated, no spaces) to find in taxonomy and filter out (case-insensitive). | [taxa filter-seqs](https://docs.qiime2.org/2021.2/plugins/available/taxa/filter-seqs/) |
+| `exclude_terms` | Filter terms (taxa) from taxonomy. | Specify terms (comma-separated, no spaces) to find in taxonomy and filter out (case-insensitive), or provide a nonsense term to skip this step when filtering. | [taxa filter-seqs](https://docs.qiime2.org/2021.2/plugins/available/taxa/filter-seqs/) |
+| `repseq_min_length` `repseq_max_length` | Set minimum and maximum sequence lengths to filter representative sequences by. | Limits are inclusive, i.e., sequences will be retained if greater than or equal to minimum, less than or equal to maximum. Leave defaults (0, 10000) to do no filtering. | link |
+| `repseq_min_abundance` `repseq_min_prevalence` | set minimum abundance and prevalence limits to filter representative sequences by. | Limit is inclusive, i.e., sequences will be retained if greater than or equal to minimum. Leave default (0) to do no filtering. |  |
 | `odseq_distance_metric` | Distance metric for odseq. | Choose metric from: `linear`, `affine`. | [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html) |
 | `odseq_bootstrap_replicates` | Number (integer) of bootstrap replicates for odseq. | Choose more replicates for more robust detection of outliers, fewer replicates for faster processing. | [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html) |
 | `odseq_threshold` | Threshold (float) for bootstrap probability distribution for odseq. | Probability to be at the right of the bootstrap scores distribution when computing outliers. Tune this parameter depending on the diversity and occurrence of outliers in the MSA. | [odseq](https://www.bioconductor.org/packages/release/bioc/html/odseq.html) |
@@ -195,8 +236,6 @@ Edit the configuration file `config.yaml` to change DADA2/Deblur parameters, rar
 | `alpha_max_depth` | Rarefaction depth (integer) for alpha rarefaction. | Choose a value that balances sequencing depth (more is better) with number of samples retained (more is better). | [diversity alpha-rarefaction](https://docs.qiime2.org/2021.2/plugins/available/diversity/alpha-rarefaction/) |
 | `beta_group_column` | Column (text) in your metadata to test beta-diversity group significance. | Choose a category that may differentiate your samples. This analysis can be rerun with different columns by renaming the output file and changing the value in *config.yaml* before running again. | [diversity beta-group-significance](https://docs.qiime2.org/2021.2/plugins/available/diversity/beta-group-significance/) |
 | `report_theme` | HTML report theme. | Choose from: `github`, `gothic`, `newsprint`, `night`, `pixyll`, `whitey`. | [Typora theme gallery](https://theme.typora.io/) |
-
-If you wish to change the multiple sequence alignment program from MUSCLE (default) to Clustal Omega or MAFFT, edit the `Snakefile` by uncommenting and commenting lines, as described in the file.
 
 ## Reference database
 
@@ -395,7 +434,7 @@ Type:        SampleData[SequencesWithQuality]
 Data format: SingleLanePerSampleSingleEndFastqDirFmt
 ```
 
-## Sequence quality control and choice of truncation length
+## Sequence QC and truncation length
 
 After your sequences are demultiplexed to per-sample .fastq.gz files, you can (optionally) run some diagnostics on them:
 

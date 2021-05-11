@@ -8,7 +8,10 @@ Tourmaline requires the following software:
 * Snakemake
 * Python packages: biopython, tabulate
 * R packages: msa, odseq
-* Command-line tools: pandoc, tabview
+* Multiple sequence alignment tools: clustalo, muscle
+* Other command-line tools: pandoc, tabview
+
+Note: Tabview is not technically a dependency of Tourmaline, but it's incredibly useful for viewing tab- or comma-delimited files in your Terminal. It works like `less`; just type `tabview FILE` instead of `less FILE`. Once you've used it, you'll want to install it in every Conda environment you make!
 
 ## Installation options
 
@@ -34,14 +37,22 @@ conda env create -n qiime2-2021.2 --file qiime2-2021.2-py36-osx-conda.yml
 Third, activate your QIIME 2 environment and install Snakemake and other dependencies:
 
 ```
+wget https://data.qiime2.org/distro/core/qiime2-2021.2-py36-osx-conda.yml
+conda env create -n qiime2-2021.2 --file qiime2-2021.2-py36-osx-conda.yml
 conda activate qiime2-2021.2
-conda install -c bioconda snakemake biopython tabulate pandoc tabview
-conda install -c bioconda bioconductor-msa bioconductor-odseq
+conda install -c bioconda snakemake biopython muscle clustalo tabulate pandoc tabview
 pip install git+https://github.com/biocore/empress.git
 qiime dev refresh-cache
 ```
 
-Note: Tabview is not technically a dependency of Tourmaline, but it's incredibly useful for viewing tab- or comma-delimited files in your Terminal. It works like `less`; just type `tabview FILE` instead of `less FILE`. Once you've used it, you'll want to install it in every Conda environment you make!
+Finally, open R by entering `R` and install the R dependencies (if prompted, enter "a" to update all packages):
+
+```
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("msa")
+BiocManager::install("odseq")
+```
 
 #### Tourmaline
 
@@ -63,7 +74,7 @@ Make sure Docker has enough memory. On Docker for Mac, the default memory is 2 G
 
 #### Docker image
 
-Download the Docker image from DockerHub:
+Download the [Tourmaline Docker image](https://hub.docker.com/repository/docker/aomlomics/tourmaline) from DockerHub:
 
 ```
 docker pull aomlomics/tourmaline
@@ -85,13 +96,13 @@ docker run -v $HOME:/data -it aomlomics/tourmaline
 
 #### External files
 
-The `-v` (volume) flag above allows you to mount a local file system volume (in this case your home directory) to read/write from your container. For large files, you can mount a second volume, such as an external hard drive, by adding a second `-v` parameter, e.g., `-v /Volumes/mydrive:/data/mydrive `. 
+The `-v` (volume) flag above allows you to mount a local file system volume (in this case your home directory) to read/write from your container. Note that symbolic links in a mounted volume will not work.
 
 Use mounted volumes to:
 
-* copy metadata and manifest files to your container,
-* create symbolic links from your container to your FASTQ files and reference database, and
-* copy your whole Tourmaline directory out of the container when the run is completed.
+* copy metadata and manifest files to your container;
+* create symbolic links from your container to your FASTQ files and reference database;
+* copy your whole Tourmaline directory out of the container when the run is completed (alternatively, you can clone the Tourmaline directory inside the mounted volume).
 
 To access files that aren't on a mounted volume, from outside the container (running or not), use these commands:
 
